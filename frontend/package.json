@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "npx tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "feed:sync": "node scripts/sync-feed.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
