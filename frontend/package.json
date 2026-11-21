@@ -10,7 +10,8 @@
     "typecheck": "npx tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "feed:sync": "node scripts/sync-feed.mjs"
+    "feed:sync": "node scripts/sync-feed.mjs",
+    "roadmaps:import": "node scripts/import-roadmaps.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

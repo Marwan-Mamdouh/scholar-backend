@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { CheckCircle2, ChevronDown, Circle, Code2, RotateCcw, SearchX } from "lucide-react";
+import { CheckCircle2, Circle, Code2, RotateCcw, SearchX } from "lucide-react";
 import { Input } from "@/src/components/ui/InputField/Input";
+import Select from "@/src/components/ui/Select/Select";
 import {
   EMPTY_FILTERS,
   filterQuestions,
@@ -32,39 +33,6 @@ const pill = (active: boolean) =>
       ? "border-accent-300 bg-accent-400/15 text-accent-100"
       : "border-neutral-500 text-neutral-100 hover:border-neutral-300 hover:text-neutral-50"
   }`;
-
-const Select = ({
-  id,
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (v: string) => void;
-}) => (
-  <div className="relative">
-    <select
-      id={id}
-      aria-label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={`w-full appearance-none cursor-pointer rounded-full border bg-neutral-900 py-1.5 pr-8 pl-3 text-sm tracking-normal outline-none transition-colors focus-visible:border-accent-300 ${
-        value ? "border-accent-300 text-accent-200" : "border-neutral-500 text-neutral-100"
-      }`}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
-    <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-neutral-200" />
-  </div>
-);
 
 const ProgressBar = ({ value, total }: { value: number; total: number }) => (
   <div className="h-1 w-full overflow-hidden rounded-full bg-neutral-700" aria-hidden>
