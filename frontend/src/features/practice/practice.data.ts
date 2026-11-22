@@ -1,6 +1,9 @@
-// Server-only: imported by Server Components, so the 850 KB JSON never reaches the client bundle.
-import raw from "./data/systemverilog.json";
+// Server-only: imported by Server Components, so the question JSON never reaches the client bundle.
+import analogRaw from "./data/analog.json";
+import systemverilogRaw from "./data/systemverilog.json";
 import type {
+  BankInfo,
+  BankStat,
   Difficulty,
   PracticeFacets,
   Question,
@@ -8,22 +11,76 @@ import type {
   SectionInfo,
 } from "./practice.type";
 
-export const DIFFICULTY_ORDER: Difficulty[] = [
-  "Easy",
-  "Medium",
-  "Hard",
-  "Interview Challenge",
+export const DIFFICULTY_ORDER: Difficulty[] = ["Easy", "Medium", "Hard", "Interview Challenge"];
+
+export const PRACTICE_PATH = "/practice";
+export const bankPath = (slug: string) => `${PRACTICE_PATH}/${slug}`;
+
+interface BankDef {
+  slug: string;
+  name: string;
+  description: string;
+  source?: string;
+  raw: unknown;
+}
+
+// Hub order. Adding a bank = a JSON file in ./data in the Question shape + one entry here.
+const DEFS: BankDef[] = [
+  {
+    slug: "systemverilog",
+    name: "SystemVerilog",
+    description:
+      "From 2-state vs 4-state types to OOP, randomization, assertions and debugging challenges, with hints and common mistakes.",
+    raw: systemverilogRaw,
+  },
+  {
+    slug: "analog",
+    name: "Analog Circuit Design",
+    description:
+      "Concept and numerical problems on analog IC design, each with its circuit figure: amplifiers, feedback and stability, current mirrors, bandgaps and LDOs.",
+    source:
+      "Collected from public LinkedIn posts in the analog design community. Questions shared by another author name them in the credit line.",
+    raw: analogRaw,
+  },
 ];
 
-const questions = (raw as Question[]).toSorted((a, b) => a.id - b.id);
-const byId = new Map(questions.map((q) => [q.id, q]));
+interface Bank extends Omit<BankDef, "raw"> {
+  questions: Question[];
+  byId: Map<number, Question>;
+}
 
-export const getQuestions = (): Question[] => questions;
+const BANKS = new Map<string, Bank>(
+  DEFS.map(({ raw, ...def }) => {
+    const questions = (raw as Question[]).toSorted((a, b) => a.id - b.id);
+    return [def.slug, { ...def, questions, byId: new Map(questions.map((q) => [q.id, q])) }];
+  }),
+);
 
-export const getQuestion = (id: number): Question | undefined => byId.get(id);
+const bank = (slug: string) => BANKS.get(slug);
 
-export const getSummaries = (): QuestionSummary[] =>
-  questions.map(({ id, section, sectionSlug, topic, type, difficulty, title, code, skills }) => ({
+export const getBankSlugs = (): string[] => [...BANKS.keys()];
+
+export const getBanks = (): BankInfo[] => [...BANKS.values()].map((b) => getBankInfo(b.slug)!);
+
+export const getBankInfo = (slug: string): BankInfo | undefined => {
+  const b = bank(slug);
+  if (!b) return undefined;
+  return {
+    slug: b.slug,
+    name: b.name,
+    description: b.description,
+    source: b.source ?? "",
+    count: b.questions.length,
+    sections: new Set(b.questions.map((q) => q.sectionSlug)).size,
+  };
+};
+
+export const getQuestions = (slug: string): Question[] => bank(slug)?.questions ?? [];
+
+export const getQuestion = (slug: string, id: number): Question | undefined => bank(slug)?.byId.get(id);
+
+export const getSummaries = (slug: string): QuestionSummary[] =>
+  getQuestions(slug).map(({ id, section, sectionSlug, topic, type, difficulty, title, code, skills, figures, solution }) => ({
     id,
     section,
     sectionSlug,
@@ -33,9 +90,12 @@ export const getSummaries = (): QuestionSummary[] =>
     title,
     skills,
     hasCode: Boolean(code?.trim()),
+    hasFigure: Boolean(figures?.length),
+    hasSolution: Boolean(solution?.trim()),
   }));
 
-export const getFacets = (): PracticeFacets => {
+export const getFacets = (slug: string): PracticeFacets => {
+  const questions = getQuestions(slug);
   const sections = new Map<string, SectionInfo>();
   const types = new Map<string, number>();
 
@@ -53,17 +113,32 @@ export const getFacets = (): PracticeFacets => {
   };
 };
 
+/** Hero numbers for a bank page: difficulty split when graded, else what the bank does have. */
+export const getBankStats = (slug: string): BankStat[] => {
+  const questions = getQuestions(slug);
+  const { difficulties, sections, types } = getFacets(slug);
+  if (difficulties.length)
+    return difficulties.slice(0, 4).map((d) => ({
+      value: String(questions.filter((q) => q.difficulty === d).length),
+      label: d === "Interview Challenge" ? "Interview" : d,
+    }));
+  const count = (pred: (q: Question) => boolean) => String(questions.filter(pred).length);
+  return [
+    { value: String(questions.length), label: "Questions" },
+    { value: String(sections.length), label: "Sections" },
+    types.length > 1
+      ? { value: count((q) => q.type === types[0]), label: types[0] }
+      : { value: count((q) => Boolean(q.code?.trim())), label: "Code samples" },
+    { value: count((q) => Boolean(q.solution?.trim())), label: "Worked solutions" },
+  ];
+};
+
 /** Previous / next question in id order, for the detail page's pager. */
-export const getNeighbours = (id: number) => {
+export const getNeighbours = (slug: string, id: number) => {
+  const questions = getQuestions(slug);
   const i = questions.findIndex((q) => q.id === id);
   return {
     prev: i > 0 ? questions[i - 1] : undefined,
     next: i >= 0 && i < questions.length - 1 ? questions[i + 1] : undefined,
   };
 };
-
-export const BANK = {
-  slug: "systemverilog",
-  name: "SystemVerilog",
-  basePath: "/practice/systemverilog",
-} as const;

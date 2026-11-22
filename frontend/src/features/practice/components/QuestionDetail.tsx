@@ -1,10 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowLeft, ArrowRight, ChevronRight, MessageSquareQuote } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, ChevronRight, Lightbulb, MessageSquareQuote } from "lucide-react";
 import { ToolsContainer } from "@/src/features/tools";
 import LightingGlow from "@/src/components/ui/LightingGlow/LightingGlow";
 import { PANEL } from "../practice.style";
-import type { Question } from "../practice.type";
+import type { Figure, Question } from "../practice.type";
 import CodeBlock from "./CodeBlock";
 import DifficultyChip from "./DifficultyChip";
 import HintReveal from "./HintReveal";
@@ -15,6 +16,7 @@ interface QuestionDetailProps {
   question: Question;
   prev?: Pick<Question, "id" | "title">;
   next?: Pick<Question, "id" | "title">;
+  bank: string;
   basePath: string;
   bankName: string;
 }
@@ -45,6 +47,24 @@ const Bullets = ({ items, marker = "accent" }: { items: string[]; marker?: "acce
   </ul>
 );
 
+/** Circuit figures on a light card (they're drawn black-on-white); click opens the full image. */
+const Figures = ({ figures }: { figures: Figure[] }) => (
+  <div className="flex flex-wrap gap-4">
+    {figures.map((f) => (
+      <a
+        key={f.src}
+        href={f.src}
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Open full size"
+        className="block max-w-full overflow-hidden rounded-xl border border-neutral-600 bg-white p-2 transition-colors hover:border-accent-300"
+      >
+        <Image src={f.src} width={f.width} height={f.height} alt={f.alt} className="h-auto max-w-full" />
+      </a>
+    ))}
+  </div>
+);
+
 /** Spoiler-style panel: closed by default so the answer-adjacent material doesn't leak. */
 const Reveal = ({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) => (
   <details className={`${PANEL} group open:border-neutral-500`}>
@@ -57,7 +77,7 @@ const Reveal = ({ icon, title, children }: { icon: ReactNode; title: string; chi
   </details>
 );
 
-const QuestionDetail = ({ question: q, prev, next, basePath, bankName }: QuestionDetailProps) => (
+const QuestionDetail = ({ question: q, prev, next, bank, basePath, bankName }: QuestionDetailProps) => (
   <>
     <section className="relative overflow-hidden border-b border-neutral-700 bg-brand-gradient">
       <div aria-hidden className="pointer-events-none absolute -top-20 right-[8%] h-56 w-96">
@@ -90,9 +110,11 @@ const QuestionDetail = ({ question: q, prev, next, basePath, bankName }: Questio
       <div className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:gap-12">
         <article className="flex min-w-0 flex-col gap-10">
           <Block label="Problem">
-            <p className="font-secondary text-base leading-loose text-neutral-50">
+            <p className="font-secondary text-base leading-loose whitespace-pre-line text-neutral-50">
               <RichText text={q.problem} />
             </p>
+            {q.figures?.length ? <Figures figures={q.figures} /> : null}
+            {q.credit && <p className="font-secondary text-xs text-neutral-200">Credit: {q.credit}</p>}
           </Block>
 
           {q.code?.trim() && <CodeBlock code={q.code} />}
@@ -116,6 +138,16 @@ const QuestionDetail = ({ question: q, prev, next, basePath, bankName }: Questio
           )}
 
           <div className="flex flex-col gap-3">
+            {q.solution && (
+              <Reveal icon={<Lightbulb className="size-4 text-primary-300" />} title="Worked solution">
+                <div className="flex flex-col gap-4">
+                  <p className="font-secondary text-sm leading-relaxed whitespace-pre-line text-neutral-50">
+                    <RichText text={q.solution} />
+                  </p>
+                  {q.solutionFigures?.length ? <Figures figures={q.solutionFigures} /> : null}
+                </div>
+              </Reveal>
+            )}
             {q.mistakes.length > 0 && (
               <Reveal icon={<AlertTriangle className="size-4 text-danger-300" />} title="Common mistakes">
                 <Bullets items={q.mistakes} marker="primary" />
@@ -132,7 +164,7 @@ const QuestionDetail = ({ question: q, prev, next, basePath, bankName }: Questio
         </article>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
-          <SolvedToggle id={q.id} />
+          <SolvedToggle bank={bank} id={q.id} />
 
           {q.skills.length > 0 && (
             <div className={`${PANEL} p-5`}>

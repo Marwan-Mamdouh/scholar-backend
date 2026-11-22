@@ -1,7 +1,8 @@
 import { DIFFICULTY_STYLE } from "../practice.style";
 import type { Difficulty } from "../practice.type";
 
-const DifficultyChip = ({ difficulty }: { difficulty: Difficulty }) => {
+const DifficultyChip = ({ difficulty }: { difficulty: Difficulty | null }) => {
+  if (!difficulty) return null;
   const style = DIFFICULTY_STYLE[difficulty];
   return (
     <span

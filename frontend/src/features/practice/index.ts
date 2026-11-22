@@ -4,12 +4,17 @@ export { default as PracticeExplorer } from "./components/PracticeExplorer";
 export { default as QuestionDetail } from "./components/QuestionDetail";
 export { default as DifficultyChip } from "./components/DifficultyChip";
 export {
-  BANK,
   DIFFICULTY_ORDER,
+  PRACTICE_PATH,
+  bankPath,
+  getBankInfo,
+  getBankSlugs,
+  getBankStats,
+  getBanks,
   getFacets,
   getNeighbours,
   getQuestion,
   getQuestions,
   getSummaries,
 } from "./practice.data";
-export type { Difficulty, Question, QuestionSummary } from "./practice.type";
+export type { BankInfo, Difficulty, Question, QuestionSummary } from "./practice.type";

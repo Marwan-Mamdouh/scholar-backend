@@ -1,5 +1,12 @@
 export type Difficulty = "Easy" | "Medium" | "Hard" | "Interview Challenge";
 
+export interface Figure {
+  src: string; // under /public
+  width: number;
+  height: number;
+  alt: string;
+}
+
 export interface Question {
   id: number;
   section: string;
@@ -7,7 +14,8 @@ export interface Question {
   topic: string;
   subtopic: string;
   type: string;
-  difficulty: Difficulty;
+  /** null when the source bank doesn't grade its questions. */
+  difficulty: Difficulty | null;
   title: string;
   code: string | null;
   problem: string;
@@ -17,13 +25,20 @@ export interface Question {
   hints: string[];
   mistakes: string[];
   notes: string;
+  /** Circuit diagrams etc. shown with the problem. */
+  figures?: Figure[];
+  /** Worked solution, hidden behind a reveal. */
+  solution?: string | null;
+  solutionFigures?: Figure[];
+  /** Original author of the question when it isn't the bank's author. */
+  credit?: string | null;
 }
 
 /** The slice of a question the list page needs — keeps the client payload small. */
 export type QuestionSummary = Pick<
   Question,
   "id" | "section" | "sectionSlug" | "topic" | "type" | "difficulty" | "title"
-> & { hasCode: boolean; skills: string[] };
+> & { hasCode: boolean; hasFigure: boolean; hasSolution: boolean; skills: string[] };
 
 export interface SectionInfo {
   slug: string;
@@ -35,4 +50,21 @@ export interface PracticeFacets {
   sections: SectionInfo[];
   difficulties: Difficulty[];
   types: string[];
+}
+
+/** A question bank as listed on the hub; the questions themselves stay server-side. */
+export interface BankInfo {
+  slug: string;
+  name: string;
+  /** Short line for the hub card and page metadata. */
+  description: string;
+  /** Where the questions come from, shown on the bank page. */
+  source: string;
+  count: number;
+  sections: number;
+}
+
+export interface BankStat {
+  value: string;
+  label: string;
 }

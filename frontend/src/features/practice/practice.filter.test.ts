@@ -17,6 +17,8 @@ const q = (over: Partial<QuestionSummary>): QuestionSummary => ({
   difficulty: "Easy",
   title: "Untitled",
   hasCode: false,
+  hasFigure: false,
+  hasSolution: false,
   skills: [],
   ...over,
 });

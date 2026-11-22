@@ -4,27 +4,31 @@ import { useSyncExternalStore } from "react";
 
 // Solved questions live in this browser only (no account needed). One key per bank,
 // shared by the list page and the question page through a tiny external store.
+// The SystemVerilog key predates multi-bank support; the format keeps it, so progress survives.
 
-const KEY = "nexus:practice:systemverilog:solved";
+const keyOf = (bank: string) => `nexus:practice:${bank}:solved`;
 const EMPTY: ReadonlySet<number> = new Set();
 const listeners = new Set<() => void>();
-let cache: ReadonlySet<number> | null = null;
+const cache = new Map<string, ReadonlySet<number>>();
 
-function read(): ReadonlySet<number> {
-  if (cache) return cache;
+function read(bank: string): ReadonlySet<number> {
+  const hit = cache.get(bank);
+  if (hit) return hit;
+  let ids: ReadonlySet<number>;
   try {
-    const ids = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    cache = new Set(Array.isArray(ids) ? ids.filter(Number.isInteger) : []);
+    const raw = JSON.parse(localStorage.getItem(keyOf(bank)) ?? "[]");
+    ids = new Set(Array.isArray(raw) ? raw.filter(Number.isInteger) : []);
   } catch {
-    cache = new Set();
+    ids = new Set();
   }
-  return cache;
+  cache.set(bank, ids);
+  return ids;
 }
 
-function write(next: Set<number>) {
-  cache = next;
+function write(bank: string, next: Set<number>) {
+  cache.set(bank, next);
   try {
-    localStorage.setItem(KEY, JSON.stringify([...next]));
+    localStorage.setItem(keyOf(bank), JSON.stringify([...next]));
   } catch {
     // Private mode / storage blocked: progress just won't persist.
   }
@@ -34,8 +38,9 @@ function write(next: Set<number>) {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      cache = null;
+    const bank = e.key?.match(/^nexus:practice:(.+):solved$/)?.[1];
+    if (bank) {
+      cache.delete(bank);
       listener();
     }
   };
@@ -46,17 +51,17 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function toggleSolved(id: number) {
-  const next = new Set(read());
+export function toggleSolved(bank: string, id: number) {
+  const next = new Set(read(bank));
   if (next.has(id)) next.delete(id);
   else next.add(id);
-  write(next);
+  write(bank, next);
 }
 
-export function resetSolved() {
-  write(new Set());
+export function resetSolved(bank: string) {
+  write(bank, new Set());
 }
 
-export default function useSolved(): ReadonlySet<number> {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
+export default function useSolved(bank: string): ReadonlySet<number> {
+  return useSyncExternalStore(subscribe, () => read(bank), () => EMPTY);
 }

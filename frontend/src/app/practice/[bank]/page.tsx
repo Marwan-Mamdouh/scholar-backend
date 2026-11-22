@@ -1,41 +1,62 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ToolsContainer, ToolsHero } from "@/src/features/tools";
-import { BANK, PracticeExplorer, getFacets, getSummaries } from "@/src/features/practice";
+import {
+  PracticeExplorer,
+  bankPath,
+  getBankInfo,
+  getBankSlugs,
+  getBankStats,
+  getFacets,
+  getSummaries,
+} from "@/src/features/practice";
 
-export const metadata: Metadata = {
-  title: `NEXUS | ${BANK.name} Interview Practice`,
-  description:
-    "325 SystemVerilog interview questions with hints and common mistakes: data types, OOP, randomization, assertions, race conditions and debugging.",
-};
+type Params = Promise<{ bank: string }>;
 
-export default function SystemVerilogBankPage() {
-  const questions = getSummaries();
-  const facets = getFacets();
+// One prerendered page per bank; unknown banks 404.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getBankSlugs().map((bank) => ({ bank }));
+}
+
+export async function generateMetadata(props: { params: Params }): Promise<Metadata> {
+  const info = getBankInfo((await props.params).bank);
+  if (!info) return {};
+  return {
+    title: `NEXUS | ${info.name} Interview Practice`,
+    description: `${info.count} ${info.name} interview questions. ${info.description}`,
+  };
+}
+
+export default async function BankPage(props: { params: Params }) {
+  const { bank } = await props.params;
+  const info = getBankInfo(bank);
+  if (!info) notFound();
 
   return (
     <>
       <ToolsHero
         intent="accent"
-        eyebrow="Practice · SystemVerilog"
+        eyebrow={`Practice · ${info.name}`}
         title={
           <>
-            SystemVerilog
+            {info.name}
             <br />
             <em>interview bench</em>.
           </>
         }
-        body="Work through a question, try it yourself, then open hints only if you need them. Tick it off when you've nailed it."
-        stats={facets.difficulties.slice(0, 4).map((d) => ({
-          value: String(questions.filter((q) => q.difficulty === d).length),
-          label: d === "Interview Challenge" ? "Interview" : d,
-        }))}
+        body={`Work through a question, try it yourself, then open hints or the solution only if you need them. Tick it off when you've nailed it.${
+          info.source ? ` ${info.source}` : ""
+        }`}
+        stats={getBankStats(bank)}
       />
 
       <ToolsContainer className="mt-14">
         {/* useSearchParams needs a Suspense boundary on a statically rendered page. */}
         <Suspense>
-          <PracticeExplorer questions={questions} facets={facets} basePath={BANK.basePath} />
+          <PracticeExplorer questions={getSummaries(bank)} facets={getFacets(bank)} bank={bank} basePath={bankPath(bank)} />
         </Suspense>
       </ToolsContainer>
     </>

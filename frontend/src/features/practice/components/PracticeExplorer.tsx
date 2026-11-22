@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { CheckCircle2, Circle, Code2, RotateCcw, SearchX } from "lucide-react";
+import { CheckCircle2, Circle, Code2, Image as ImageIcon, Lightbulb, RotateCcw, SearchX } from "lucide-react";
 import { Input } from "@/src/components/ui/InputField/Input";
 import Select from "@/src/components/ui/Select/Select";
 import {
@@ -24,6 +24,7 @@ const PAGE = 40;
 interface PracticeExplorerProps {
   questions: QuestionSummary[];
   facets: PracticeFacets;
+  bank: string;
   basePath: string;
 }
 
@@ -43,11 +44,11 @@ const ProgressBar = ({ value, total }: { value: number; total: number }) => (
   </div>
 );
 
-const PracticeExplorer = ({ questions, facets, basePath }: PracticeExplorerProps) => {
+const PracticeExplorer = ({ questions, facets, bank, basePath }: PracticeExplorerProps) => {
   const params = useSearchParams();
   const [filters, setFilters] = useState<PracticeFilters>(() => filtersFromParams(params));
   const [limit, setLimit] = useState(PAGE);
-  const solved = useSolved();
+  const solved = useSolved(bank);
 
   const update = (patch: Partial<PracticeFilters>) => {
     const next = { ...filters, ...patch };
@@ -84,7 +85,7 @@ const PracticeExplorer = ({ questions, facets, basePath }: PracticeExplorerProps
           {solvedTotal > 0 && (
             <button
               type="button"
-              onClick={resetSolved}
+              onClick={() => resetSolved(bank)}
               className="mt-3 flex cursor-pointer items-center gap-1.5 font-main text-xs text-neutral-200 hover:text-danger-200"
             >
               <RotateCcw className="size-3.5" /> Reset progress
@@ -140,9 +141,11 @@ const PracticeExplorer = ({ questions, facets, basePath }: PracticeExplorerProps
             onChange={(e) => update({ search: e.target.value })}
           />
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" aria-pressed={!filters.difficulty} onClick={() => update({ difficulty: "" })} className={pill(!filters.difficulty)}>
-              Any level
-            </button>
+            {facets.difficulties.length > 0 && (
+              <button type="button" aria-pressed={!filters.difficulty} onClick={() => update({ difficulty: "" })} className={pill(!filters.difficulty)}>
+                Any level
+              </button>
+            )}
             {facets.difficulties.map((d) => (
               <button
                 key={d}
@@ -216,7 +219,7 @@ const PracticeExplorer = ({ questions, facets, basePath }: PracticeExplorerProps
                 >
                   <button
                     type="button"
-                    onClick={() => toggleSolved(q.id)}
+                    onClick={() => toggleSolved(bank, q.id)}
                     aria-label={isSolved ? `Mark #${q.id} as not solved` : `Mark #${q.id} as solved`}
                     aria-pressed={isSolved}
                     className="relative z-10 shrink-0 cursor-pointer rounded-full text-neutral-300 transition-colors hover:text-accent-300 focus-visible:outline-2 focus-visible:outline-accent-300"
@@ -243,6 +246,12 @@ const PracticeExplorer = ({ questions, facets, basePath }: PracticeExplorerProps
 
                   {q.hasCode && (
                     <Code2 aria-label="Includes code" className="hidden size-4 shrink-0 text-neutral-300 sm:block" />
+                  )}
+                  {q.hasFigure && (
+                    <ImageIcon aria-label="Includes a figure" className="hidden size-4 shrink-0 text-neutral-300 sm:block" />
+                  )}
+                  {q.hasSolution && (
+                    <Lightbulb aria-label="Has a worked solution" className="hidden size-4 shrink-0 text-primary-300 sm:block" />
                   )}
                   <DifficultyChip difficulty={q.difficulty} />
                 </li>

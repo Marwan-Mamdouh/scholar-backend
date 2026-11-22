@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Cpu } from "lucide-react";
+import { AudioWaveform, Cpu, type LucideIcon } from "lucide-react";
 import Card from "@/src/components/ui/Card/Card";
 import { SectionHeading, ToolsContainer, ToolsHero } from "@/src/features/tools";
-import { BANK, getFacets, getQuestions } from "@/src/features/practice";
+import { bankPath, getBanks } from "@/src/features/practice";
 
 export const metadata: Metadata = {
   title: "NEXUS | Practice",
@@ -10,10 +10,11 @@ export const metadata: Metadata = {
     "Free interview-style practice banks for hardware engineers: predict the output, find the bug, write the code.",
 };
 
+const ICONS: Record<string, LucideIcon> = { systemverilog: Cpu, analog: AudioWaveform };
+
 export default function PracticeHubPage() {
-  const questions = getQuestions();
-  const { sections } = getFacets();
-  const withCode = questions.filter((q) => q.code?.trim()).length;
+  const banks = getBanks();
+  const total = banks.reduce((n, b) => n + b.count, 0);
 
   return (
     <>
@@ -28,9 +29,9 @@ export default function PracticeHubPage() {
         }
         body="Free, open question banks written the way interviewers actually ask: predict the output, find the bug, explain the compiler error, design the checker. Hints unlock one at a time and your progress stays in your browser."
         stats={[
-          { value: String(questions.length), label: "Questions" },
-          { value: String(sections.length), label: "Sections" },
-          { value: String(withCode), label: "Code samples" },
+          { value: String(total), label: "Questions" },
+          { value: String(banks.length), label: "Banks" },
+          { value: String(banks.reduce((n, b) => n + b.sections, 0)), label: "Sections" },
           { value: "$0", label: "Forever free" },
         ]}
       />
@@ -40,19 +41,25 @@ export default function PracticeHubPage() {
           <SectionHeading
             label="Question banks"
             title="Pick a bank"
-            subtitle="Start with SystemVerilog. More banks (UVM, digital design, STA) can be added the same way."
+            subtitle="Digital verification and analog design today. More banks (UVM, STA, digital design) can be added the same way."
           />
           <div className="grid gap-5 lg:grid-cols-2">
-            <Card
-              href={BANK.basePath}
-              intent="accent"
-              variant="outlined"
-              icon={<Cpu className="h-11 w-11" />}
-              title={`${BANK.name} Interview Bench`}
-              description={`${questions.length} questions in ${sections.length} sections, from 2-state vs 4-state types to OOP, randomization, assertions and debugging challenges.`}
-              callToAction="Start practising"
-              className="h-full border!"
-            />
+            {banks.map((b) => {
+              const Icon = ICONS[b.slug] ?? Cpu;
+              return (
+                <Card
+                  key={b.slug}
+                  href={bankPath(b.slug)}
+                  intent="accent"
+                  variant="outlined"
+                  icon={<Icon className="h-11 w-11" />}
+                  title={`${b.name} Interview Bench`}
+                  description={`${b.count} questions in ${b.sections} sections. ${b.description}`}
+                  callToAction="Start practising"
+                  className="h-full border!"
+                />
+              );
+            })}
           </div>
         </section>
       </ToolsContainer>
