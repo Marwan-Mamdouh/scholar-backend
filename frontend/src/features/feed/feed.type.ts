@@ -9,6 +9,8 @@ export interface FeedPost {
   post_url: string;
   posted_at: number | null; // unix seconds
   is_repost: boolean;
+  /** Lowercased hashtags without "#", read from the public embed page. `[]` when none. */
+  tags: string[];
 }
 
 export interface FeedData {

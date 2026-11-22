@@ -1,5 +1,5 @@
 {
- "generated_at": 1794136571,
+ "generated_at": 1795344006,
  "posts": [
   {
    "author_id": "amradelm",
@@ -10,7 +10,11 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7525077749305335808",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7525077749305335808/",
    "posted_at": 1794118344,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "asic",
+    "vlsi"
+   ]
   },
   {
    "author_id": "drmostafaabdulla",
@@ -21,7 +25,13 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7525006311734792192",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7525006311734792192/",
    "posted_at": 1794101312,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "mathematics",
+    "physics",
+    "ai",
+    "technology"
+   ]
   },
   {
    "author_id": "dair-ai",
@@ -32,7 +42,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7524849409906606081",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7524849409906606081/",
    "posted_at": 1794063904,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "phdchristophepere",
@@ -43,7 +54,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7524802490546946049",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7524802490546946049/",
    "posted_at": 1794052717,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "rashidco",
@@ -54,7 +66,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7524568975842734080",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7524568975842734080/",
    "posted_at": 1793997043,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "phdchristophepere",
@@ -65,7 +78,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7524562260439027712",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7524562260439027712/",
    "posted_at": 1793995442,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "iman-m-815117204",
@@ -76,7 +90,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7524533788308099072",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7524533788308099072/",
    "posted_at": 1793988654,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "dair-ai",
@@ -87,7 +102,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7524499610686570496",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7524499610686570496/",
    "posted_at": 1793980505,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "dair-ai",
@@ -98,7 +114,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7524477461515124738",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7524477461515124738/",
    "posted_at": 1793975224,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "phdchristophepere",
@@ -109,7 +126,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7524180493479903233",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7524180493479903233/",
    "posted_at": 1793904422,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "dair-ai",
@@ -120,7 +138,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7524103497290543104",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7524103497290543104/",
    "posted_at": 1793886064,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "kwantae-kim-930365141",
@@ -131,7 +150,12 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7524075610198171648",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7524075610198171648/",
    "posted_at": 1793879416,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "analog",
+    "circuit",
+    "aaltouniversity"
+   ]
   },
   {
    "author_id": "mohamadamir",
@@ -142,7 +166,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7524057311531667456",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7524057311531667456/",
    "posted_at": 1793875053,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "austin-kim-638214147",
@@ -153,7 +178,14 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7524035571996950529",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7524035571996950529/",
    "posted_at": 1793869870,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "riscv",
+    "embeddedlinux",
+    "kerneldebugging",
+    "firmware",
+    "embeddedsystems"
+   ]
   },
   {
    "author_id": "iman-m-815117204",
@@ -164,7 +196,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7523980869045313537",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7523980869045313537/",
    "posted_at": 1793856827,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "andrewyng",
@@ -175,7 +208,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7523835504958832640",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7523835504958832640/",
    "posted_at": 1793822170,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "dair-ai",
@@ -186,7 +220,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7523755955176521729",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7523755955176521729/",
    "posted_at": 1793803204,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "vikrant-suryawanshi-1816772b5",
@@ -197,7 +232,14 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7523696943265591297",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523696943265591297/",
    "posted_at": 1793789134,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "aiexamguard",
+    "embeddedsystems",
+    "opencv",
+    "esp32",
+    "iot"
+   ]
   },
   {
    "author_id": "vikrant-suryawanshi-1816772b5",
@@ -208,7 +250,19 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7523696011589091328",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523696011589091328/",
    "posted_at": 1793788912,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "embeddedsystems",
+    "cplusplus",
+    "opencv",
+    "esp32",
+    "embeddedc",
+    "iot",
+    "computervision",
+    "sqlite",
+    "engineeringprojects",
+    "ai"
+   ]
   },
   {
    "author_id": "abakirtzis",
@@ -219,7 +273,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7523662570759647232",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523662570759647232/",
    "posted_at": 1793780939,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "ahmed-salah-a214a116a",
@@ -230,7 +285,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7523656707600769024",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7523656707600769024/",
    "posted_at": 1793779541,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "arno-wang-71b09b385",
@@ -241,7 +297,23 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7523545061255462913",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523545061255462913/",
    "posted_at": 1793752923,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "vhdl",
+    "fpga",
+    "rtldesign",
+    "digitaldesign",
+    "asicdesign",
+    "icdesign",
+    "hdl",
+    "verilog",
+    "semiconductor",
+    "chipdesign",
+    "hardwareengineering",
+    "digitallogic",
+    "engineeringeducation",
+    "eknowai"
+   ]
   },
   {
    "author_id": "arno-wang-71b09b385",
@@ -252,7 +324,23 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7523543376390934528",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523543376390934528/",
    "posted_at": 1793752521,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "vhdl",
+    "fpga",
+    "rtldesign",
+    "digitaldesign",
+    "asicdesign",
+    "icdesign",
+    "hdl",
+    "verilog",
+    "semiconductor",
+    "chipdesign",
+    "hardwareengineering",
+    "digitallogic",
+    "engineeringeducation",
+    "eknowai"
+   ]
   },
   {
    "author_id": "arno-wang-71b09b385",
@@ -263,7 +351,23 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7523542961415057408",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523542961415057408/",
    "posted_at": 1793752422,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "vhdl",
+    "fpga",
+    "rtldesign",
+    "digitaldesign",
+    "hdl",
+    "asicdesign",
+    "icdesign",
+    "hardwareengineering",
+    "verilog",
+    "semiconductor",
+    "chipdesign",
+    "digitallogic",
+    "engineeringeducation",
+    "eknowai"
+   ]
   },
   {
    "author_id": "iman-m-815117204",
@@ -274,7 +378,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7523482540322631680",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7523482540322631680/",
    "posted_at": 1793738017,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "mahmoud-abdelaziz-phd",
@@ -285,7 +390,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7523437514804613121",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7523437514804613121/",
    "posted_at": 1793727282,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "kwantae-kim-930365141",
@@ -296,7 +402,12 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7523390129797816321",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523390129797816321/",
    "posted_at": 1793715984,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "analog",
+    "circuit",
+    "aaltouniversity"
+   ]
   },
   {
    "author_id": "phdchristophepere",
@@ -307,7 +418,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7523384622638993410",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7523384622638993410/",
    "posted_at": 1793714671,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "bedirhan-yardimci",
@@ -318,7 +430,13 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7523197416473538561",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7523197416473538561/",
    "posted_at": 1793670038,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "iclayout",
+    "analoglayout",
+    "semiconductor",
+    "transciever"
+   ]
   },
   {
    "author_id": "abakirtzis",
@@ -329,7 +447,16 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7523032392689676288",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523032392689676288/",
    "posted_at": 1793630693,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "smartsilicon",
+    "asicverification",
+    "uvm",
+    "systemverilog",
+    "automotiveasic",
+    "functionalverification",
+    "hiring"
+   ]
   },
   {
    "author_id": "ahmed-salah-a214a116a",
@@ -340,7 +467,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7522930504875261953",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7522930504875261953/",
    "posted_at": 1793606401,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "arno-wang-71b09b385",
@@ -351,7 +479,21 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7522823675943763968",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7522823675943763968/",
    "posted_at": 1793580931,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "pcie6",
+    "pciexpress",
+    "highspeeddesign",
+    "storagenetworking",
+    "asic",
+    "soc",
+    "serdes",
+    "vlsi",
+    "chipdesign",
+    "computerarchitecture",
+    "hardwareengineering",
+    "semiconductor"
+   ]
   },
   {
    "author_id": "arno-wang-71b09b385",
@@ -362,7 +504,22 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7522822932184850433",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7522822932184850433/",
    "posted_at": 1793580754,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "hardwareaccelerator",
+    "aihardware",
+    "asic",
+    "fpga",
+    "soc",
+    "vlsi",
+    "chipdesign",
+    "computerarchitecture",
+    "parallelcomputing",
+    "digitaldesign",
+    "semiconductor",
+    "hardwareengineering",
+    "icdesign"
+   ]
   },
   {
    "author_id": "mahmoud-abdelaziz-phd",
@@ -373,7 +530,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7522617104228069377",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7522617104228069377/",
    "posted_at": 1793531681,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "iman-m-815117204",
@@ -384,7 +542,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7522460541685047296",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7522460541685047296/",
    "posted_at": 1793494353,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "mahmoud-abdelaziz-phd",
@@ -395,7 +554,13 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7522303133499342852",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7522303133499342852/",
    "posted_at": 1793456824,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "deeplearning",
+    "machinelearning",
+    "signalprocessing",
+    "optimization"
+   ]
   },
   {
    "author_id": "hong-ping-tan-9499935a",
@@ -406,7 +571,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7522113251107704833",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7522113251107704833/",
    "posted_at": 1793411553,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "saigouthamsunkara",
@@ -417,7 +583,12 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7522013428190969856",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7522013428190969856/",
    "posted_at": 1793387753,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "halloween",
+    "serdeshumour",
+    "analogfun"
+   ]
   },
   {
    "author_id": "iman-m-815117204",
@@ -428,7 +599,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7521822569923280896",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7521822569923280896/",
    "posted_at": 1793342249,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "abakirtzis",
@@ -439,7 +611,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7521595685797007360",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7521595685797007360/",
    "posted_at": 1793288155,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "kwantae-kim-930365141",
@@ -450,7 +623,12 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7521533517424533504",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7521533517424533504/",
    "posted_at": 1793273333,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "analog",
+    "circuit",
+    "aaltouniversity"
+   ]
   },
   {
    "author_id": "mahmoud-abdelaziz-phd",
@@ -461,7 +639,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7521503463164264448",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7521503463164264448/",
    "posted_at": 1793266168,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "mahmoud-abdelaziz-phd",
@@ -472,7 +651,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7521490560256315392",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7521490560256315392/",
    "posted_at": 1793263092,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "ahmed-salah-a214a116a",
@@ -483,7 +663,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7521120221957578752",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7521120221957578752/",
    "posted_at": 1793174796,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "kwantae-kim-930365141",
@@ -494,7 +675,12 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7520819956398342147",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7520819956398342147/",
    "posted_at": 1793103207,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "analog",
+    "circuit",
+    "aaltouniversity"
+   ]
   },
   {
    "author_id": "amradelm",
@@ -505,7 +691,13 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7520374866739531776",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7520374866739531776/",
    "posted_at": 1792997090,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "asic",
+    "vlsi",
+    "semiconductors",
+    "analogdesign"
+   ]
   },
   {
    "author_id": "austin-kim-638214147",
@@ -516,7 +708,14 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7520368600562561024",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7520368600562561024/",
    "posted_at": 1792995596,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "robotics",
+    "automation",
+    "embeddedsystems",
+    "ros2",
+    "packt"
+   ]
   },
   {
    "author_id": "xifantang",
@@ -527,7 +726,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7519948116989538304",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7519948116989538304/",
    "posted_at": 1792895344,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "bingsen-wang-phd-3b062b231",
@@ -538,7 +738,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7519767754422435843",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7519767754422435843/",
    "posted_at": 1792852343,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "austin-kim-638214147",
@@ -549,7 +750,15 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7519610138694184960",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7519610138694184960/",
    "posted_at": 1792814764,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "riscv",
+    "embeddedlinux",
+    "kerneldebugging",
+    "firmware",
+    "embeddedsystems",
+    "packt"
+   ]
   },
   {
    "author_id": "phdchristophepere",
@@ -560,7 +769,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7519570415212470272",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7519570415212470272/",
    "posted_at": 1792805293,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "amradelm",
@@ -571,7 +781,12 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7519312003174387712",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7519312003174387712/",
    "posted_at": 1792743683,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "vlsi",
+    "lowpower",
+    "asic"
+   ]
   },
   {
    "author_id": "austin-kim-638214147",
@@ -582,7 +797,15 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7519200796220055552",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7519200796220055552/",
    "posted_at": 1792717169,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "riscv",
+    "embeddedlinux",
+    "kerneldebugging",
+    "firmware",
+    "embeddedsystems",
+    "packt"
+   ]
   },
   {
    "author_id": "morteza-fayazi-459b0679",
@@ -593,7 +816,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7519119625343721472",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7519119625343721472/",
    "posted_at": 1792697817,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "mohamadamir",
@@ -604,7 +828,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7519055593962233856",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7519055593962233856/",
    "posted_at": 1792682550,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "abakirtzis",
@@ -615,7 +840,16 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7518920449263562753",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7518920449263562753/",
    "posted_at": 1792650329,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "smartsilicon",
+    "asicdesign",
+    "digitaldesign",
+    "systemverilog",
+    "lowpower",
+    "hardwareengineering",
+    "hiring"
+   ]
   },
   {
    "author_id": "kwantae-kim-930365141",
@@ -626,7 +860,12 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7518261149314932736",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7518261149314932736/",
    "posted_at": 1792493140,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "analog",
+    "circuit",
+    "aaltouniversity"
+   ]
   },
   {
    "author_id": "bingsen-wang-phd-3b062b231",
@@ -637,7 +876,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7517624853282131968",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7517624853282131968/",
    "posted_at": 1792341435,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "saigouthamsunkara",
@@ -648,7 +888,14 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7517239267753029632",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7517239267753029632/",
    "posted_at": 1792249504,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "serdes",
+    "signalintegrity",
+    "wireline",
+    "analogdesign",
+    "isscc"
+   ]
   },
   {
    "author_id": "austin-kim-638214147",
@@ -659,7 +906,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7516843624681127936",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7516843624681127936/",
    "posted_at": 1792155176,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "drmostafaabdulla",
@@ -670,7 +918,12 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7516631931799629825",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7516631931799629825/",
    "posted_at": 1792104704,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "aiinfrastructure",
+    "datacenters",
+    "semiconductors"
+   ]
   },
   {
    "author_id": "abakirtzis",
@@ -681,7 +934,15 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7516151842704248832",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7516151842704248832/",
    "posted_at": 1791990242,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "smartsilicon",
+    "asicdesign",
+    "digitaldesign",
+    "systemverilog",
+    "hardwareengineering",
+    "hiring"
+   ]
   },
   {
    "author_id": "hong-ping-tan-9499935a",
@@ -692,7 +953,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7515681002174705664",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7515681002174705664/",
    "posted_at": 1791877985,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "amradelm",
@@ -703,7 +965,11 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7515336288556773376",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7515336288556773376/",
    "posted_at": 1791795799,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "asic",
+    "vlsi"
+   ]
   },
   {
    "author_id": "mostafa-nasreldina",
@@ -714,7 +980,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7515335876357308416",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7515335876357308416/",
    "posted_at": 1791795701,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "drmostafaabdulla",
@@ -725,7 +992,15 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7515211395852865536",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7515211395852865536/",
    "posted_at": 1791766022,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "smithchart",
+    "electricalengineering",
+    "rfengineering",
+    "microwaveengineering",
+    "engineeringeducation",
+    "veritasium"
+   ]
   },
   {
    "author_id": "drmostafaabdulla",
@@ -736,7 +1011,19 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7515117461663576064",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7515117461663576064/",
    "posted_at": 1791743626,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "engineering",
+    "rf",
+    "electromagnetics",
+    "antenna",
+    "signalprocessing",
+    "noise",
+    "snr",
+    "db",
+    "design",
+    "steam"
+   ]
   },
   {
    "author_id": "amradelm",
@@ -747,7 +1034,11 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7513842362540814337",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7513842362540814337/",
    "posted_at": 1791439619,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "asic",
+    "vlsi"
+   ]
   },
   {
    "author_id": "mostafa-nasreldina",
@@ -758,7 +1049,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7513161645880344578",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7513161645880344578/",
    "posted_at": 1791277324,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "saigouthamsunkara",
@@ -769,7 +1061,13 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7512674125040066560",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7512674125040066560/",
    "posted_at": 1791161090,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "analogdesign",
+    "circuittheory",
+    "capacitors",
+    "cadencespectre"
+   ]
   },
   {
    "author_id": "mostafa-nasreldina",
@@ -780,7 +1078,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7512436447170248705",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7512436447170248705/",
    "posted_at": 1791104423,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "saigouthamsunkara",
@@ -791,7 +1090,12 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7512174209779900416",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7512174209779900416/",
    "posted_at": 1791041901,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "analog",
+    "rlc",
+    "fundamentals"
+   ]
   },
   {
    "author_id": "mostafa-nasreldina",
@@ -802,7 +1106,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7512126005772206080",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7512126005772206080/",
    "posted_at": 1791030408,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "mostafa-nasreldina",
@@ -813,7 +1118,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7512121977784909824",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7512121977784909824/",
    "posted_at": 1791029447,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "xifantang",
@@ -824,7 +1130,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7511922998015062016",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7511922998015062016/",
    "posted_at": 1790982007,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "drmostafaabdulla",
@@ -835,7 +1142,15 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7511922601032638464",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7511922601032638464/",
    "posted_at": 1790981912,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "intel",
+    "semiconductors",
+    "technology",
+    "innovation",
+    "engineering",
+    "leadership"
+   ]
   },
   {
    "author_id": "bedirhan-yardimci",
@@ -846,7 +1161,15 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7511203646127304704",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7511203646127304704/",
    "posted_at": 1790810500,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "iclayout",
+    "analoglayout",
+    "physicaldesign",
+    "cadencevirtuoso",
+    "semiconductor",
+    "analogdesign"
+   ]
   },
   {
    "author_id": "rashidco",
@@ -857,7 +1180,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7511155131208331264",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7511155131208331264/",
    "posted_at": 1790798933,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "andrewyng",
@@ -868,7 +1192,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7510717245556260865",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7510717245556260865/",
    "posted_at": 1790694533,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "andrewyng",
@@ -879,7 +1204,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7510426031753846784",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7510426031753846784/",
    "posted_at": 1790625102,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "bingsen-wang-phd-3b062b231",
@@ -890,7 +1216,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7509759407417659392",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7509759407417659392/",
    "posted_at": 1790466167,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "mohamadamir",
@@ -901,7 +1228,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7509651335391117312",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7509651335391117312/",
    "posted_at": 1790440400,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "andrewyng",
@@ -912,7 +1240,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7507906165196984320",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7507906165196984320/",
    "posted_at": 1790024319,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "morteza-fayazi-459b0679",
@@ -923,7 +1252,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7506878679818629120",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7506878679818629120/",
    "posted_at": 1789779348,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "xifantang",
@@ -934,7 +1264,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7506864973227114496",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7506864973227114496/",
    "posted_at": 1789776080,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "moaaz-k-fraize",
@@ -945,7 +1276,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7506245609759105024",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7506245609759105024/",
    "posted_at": 1789628412,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "moaaz-k-fraize",
@@ -956,7 +1288,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7505508666440278016",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7505508666440278016/",
    "posted_at": 1789452711,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "moaaz-k-fraize",
@@ -967,7 +1300,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7504780622758846464",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7504780622758846464/",
    "posted_at": 1789279132,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "andrewyng",
@@ -978,7 +1312,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7504225141351174144",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7504225141351174144/",
    "posted_at": 1789146695,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "hong-ping-tan-9499935a",
@@ -989,7 +1324,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7504219301097222144",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7504219301097222144/",
    "posted_at": 1789145303,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "saigouthamsunkara",
@@ -1000,7 +1336,15 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7503573244487225344",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7503573244487225344/",
    "posted_at": 1788991271,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "analogdesign",
+    "mixedsignal",
+    "icdesign",
+    "adc",
+    "gmid",
+    "opensourceeda"
+   ]
   },
   {
    "author_id": "hong-ping-tan-9499935a",
@@ -1011,7 +1355,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7503446709365198848",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7503446709365198848/",
    "posted_at": 1788961102,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "hong-ping-tan-9499935a",
@@ -1022,7 +1367,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7503256211065180160",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7503256211065180160/",
    "posted_at": 1788915684,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "xifantang",
@@ -1033,7 +1379,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7503241219716620289",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7503241219716620289/",
    "posted_at": 1788912110,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "bedirhan-yardimci",
@@ -1044,7 +1391,19 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7501526670969970688",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7501526670969970688/",
    "posted_at": 1788503329,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "analoglayout",
+    "cadencevirtuoso",
+    "masklayout",
+    "mixedsignal",
+    "customlayout",
+    "icdesign",
+    "semiconductors",
+    "santaclara",
+    "siliconvalley",
+    "vlsi"
+   ]
   },
   {
    "author_id": "bedirhan-yardimci",
@@ -1055,7 +1414,17 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7499896580922212353",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7499896580922212353/",
    "posted_at": 1788114686,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "vlsi",
+    "iclayout",
+    "cadencevirtuoso",
+    "customdesign",
+    "semiconductor",
+    "cmos",
+    "sram",
+    "physicaldesign"
+   ]
   },
   {
    "author_id": "rashidco",
@@ -1066,7 +1435,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7498817821674459136",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7498817821674459136/",
    "posted_at": 1787857489,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "rashidco",
@@ -1077,7 +1447,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7497355634602938368",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7497355634602938368/",
    "posted_at": 1787508877,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "xifantang",
@@ -1088,7 +1459,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7496706455555805184",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7496706455555805184/",
    "posted_at": 1787354101,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "rashidco",
@@ -1099,7 +1471,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7494857894429974528",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7494857894429974528/",
    "posted_at": 1786913369,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "haolin-pan-956b25356",
@@ -1110,7 +1483,14 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7493231668049399808",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7493231668049399808/",
    "posted_at": 1786525647,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "compiler",
+    "llvm",
+    "autotuning",
+    "programoptimization",
+    "compileroptimization"
+   ]
   },
   {
    "author_id": "moaaz-k-fraize",
@@ -1121,7 +1501,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7492844790271717377",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7492844790271717377/",
    "posted_at": 1786433408,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "moaaz-k-fraize",
@@ -1132,7 +1513,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7491834211104952320",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7491834211104952320/",
    "posted_at": 1786192467,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "haolin-pan-956b25356",
@@ -1143,7 +1525,14 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7491402495869571072",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7491402495869571072/",
    "posted_at": 1786089538,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "compiler",
+    "llvm",
+    "autotuning",
+    "machinelearning",
+    "programoptimization"
+   ]
   },
   {
    "author_id": "haolin-pan-956b25356",
@@ -1154,7 +1543,19 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7490688032593899520",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7490688032593899520/",
    "posted_at": 1785919197,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "iclr2026",
+    "machinelearning",
+    "compilers",
+    "compileroptimization",
+    "programrepresentation",
+    "programembeddings",
+    "llvm",
+    "representationlearning",
+    "autotuning",
+    "aiforsystems"
+   ]
   },
   {
    "author_id": "haolin-pan-956b25356",
@@ -1165,7 +1566,19 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7490686687824461824",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7490686687824461824/",
    "posted_at": 1785918876,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "icml2026",
+    "machinelearning",
+    "compilers",
+    "compileroptimization",
+    "largelanguagemodels",
+    "llm",
+    "autotuning",
+    "causalreasoning",
+    "llvm",
+    "aiforsystems"
+   ]
   },
   {
    "author_id": "haolin-pan-956b25356",
@@ -1176,7 +1589,18 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7490685487469223936",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7490685487469223936/",
    "posted_at": 1785918590,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "compilers",
+    "compileroptimization",
+    "autotuning",
+    "machinelearning",
+    "llvm",
+    "searchbasedoptimization",
+    "programoptimization",
+    "softwareengineering",
+    "cgo2025"
+   ]
   },
   {
    "author_id": "vikrant-suryawanshi-1816772b5",
@@ -1187,7 +1611,21 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7488667200124485632",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7488667200124485632/",
    "posted_at": 1785437393,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "embeddedsystems",
+    "lpc2129",
+    "arm7tdmi",
+    "embeddedc",
+    "memoryorganization",
+    "microcontroller",
+    "firmware",
+    "electronics",
+    "engineering",
+    "learninginpublic",
+    "embeddedengineer",
+    "arm"
+   ]
   },
   {
    "author_id": "vikrant-suryawanshi-1816772b5",
@@ -1198,7 +1636,24 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7488261019811885056",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7488261019811885056/",
    "posted_at": 1785340552,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "embeddedsystems",
+    "arm",
+    "arm7tdmi",
+    "lpc2129",
+    "microcontroller",
+    "embeddedc",
+    "electronics",
+    "iot",
+    "automation",
+    "firmware",
+    "embeddedengineering",
+    "learninginpublic",
+    "engineering",
+    "vectorindia",
+    "continuouslearning"
+   ]
   },
   {
    "author_id": "vikrant-suryawanshi-1816772b5",
@@ -1209,7 +1664,21 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7487580347811938304",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7487580347811938304/",
    "posted_at": 1785178267,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "embeddedsystems",
+    "arm",
+    "arm7tdmi",
+    "embeddedc",
+    "microcontroller",
+    "electronics",
+    "firmware",
+    "engineering",
+    "iot",
+    "learninginpublic",
+    "embeddedengineer",
+    "lpc2129"
+   ]
   },
   {
    "author_id": "bingsen-wang-phd-3b062b231",
@@ -1220,7 +1689,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7486267281539264512",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7486267281539264512/",
    "posted_at": 1784865208,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "morteza-fayazi-459b0679",
@@ -1231,7 +1701,10 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7486093802089385984",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7486093802089385984/",
    "posted_at": 1784823847,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "genesismission"
+   ]
   },
   {
    "author_id": "bingsen-wang-phd-3b062b231",
@@ -1242,7 +1715,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7478947172730724352",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7478947172730724352/",
    "posted_at": 1783119958,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "morteza-fayazi-459b0679",
@@ -1253,7 +1727,10 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:share:7478831885654073345",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:share:7478831885654073345/",
    "posted_at": 1783092471,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "opensource"
+   ]
   },
   {
    "author_id": "morteza-fayazi-459b0679",
@@ -1264,7 +1741,10 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7478831886501453824",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7478831886501453824/",
    "posted_at": 1783092471,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "opensource"
+   ]
   },
   {
    "author_id": "ahmed-salah-a214a116a",
@@ -1275,7 +1755,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7477609530118397952",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7477609530118397952/",
    "posted_at": 1782801039,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "ahmed-salah-a214a116a",
@@ -1286,7 +1767,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7475072844041928705",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7475072844041928705/",
    "posted_at": 1782196246,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "mohamadamir",
@@ -1297,7 +1779,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7465740672822571009",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7465740672822571009/",
    "posted_at": 1779971283,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "mohamadamir",
@@ -1308,7 +1791,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7465510797436268544",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7465510797436268544/",
    "posted_at": 1779916476,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "kuswanthofficial",
@@ -1319,7 +1803,24 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7460779078598668289",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7460779078598668289/",
    "posted_at": 1778788346,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "embeddedsystems",
+    "embeddeddevelopment",
+    "linux",
+    "devicedrivers",
+    "rtos",
+    "iot",
+    "automotive",
+    "electronics",
+    "firmware",
+    "cprogramming",
+    "linuxkernel",
+    "microcontrollers",
+    "robotics",
+    "softwareengineering",
+    "engineering"
+   ]
   },
   {
    "author_id": "kuswanthofficial",
@@ -1330,7 +1831,24 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7459959562528546816",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7459959562528546816/",
    "posted_at": 1778592959,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "embeddedsystems",
+    "motherboards",
+    "hardware",
+    "iot",
+    "edgecomputing",
+    "servers",
+    "industrialautomation",
+    "computerengineering",
+    "electronics",
+    "technology",
+    "pcb",
+    "workstation",
+    "datacenter",
+    "miniitx",
+    "engineering"
+   ]
   },
   {
    "author_id": "kuswanthofficial",
@@ -1341,7 +1859,24 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7459647305600876546",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7459647305600876546/",
    "posted_at": 1778518511,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "uart",
+    "embeddedlinux",
+    "linuxkernel",
+    "devicedrivers",
+    "serialcommunication",
+    "embeddedsystems",
+    "linux",
+    "platformengineering",
+    "microcontroller",
+    "kerneldebugging",
+    "rtos",
+    "hardwareengineering",
+    "systemprogramming",
+    "iot",
+    "electronics"
+   ]
   },
   {
    "author_id": "kuswanthofficial",
@@ -1352,7 +1887,25 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7459647112281182208",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7459647112281182208/",
    "posted_at": 1778518465,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "ethernet",
+    "mac",
+    "phy",
+    "embeddedlinux",
+    "linuxkernel",
+    "networking",
+    "devicedrivers",
+    "rgmii",
+    "sgmii",
+    "mdio",
+    "linux",
+    "embeddedsystems",
+    "kerneldevelopment",
+    "platformengineering",
+    "networkdrivers",
+    "systemprogramming"
+   ]
   },
   {
    "author_id": "kuswanthofficial",
@@ -1363,7 +1916,24 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7459646910921052161",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7459646910921052161/",
    "posted_at": 1778518417,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "ethernet",
+    "embeddedlinux",
+    "linuxkernel",
+    "networking",
+    "devicedrivers",
+    "linux",
+    "embeddedsystems",
+    "platformengineering",
+    "networkengineering",
+    "phy",
+    "mac",
+    "iot",
+    "systemprogramming",
+    "kerneldevelopment",
+    "datacommunication"
+   ]
   },
   {
    "author_id": "petermonsson",
@@ -1374,7 +1944,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7441400791053225984",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7441400791053225984/",
    "posted_at": 1774168203,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "petermonsson",
@@ -1385,7 +1956,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7418649661558722560",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7418649661558722560/",
    "posted_at": 1768743911,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "petermonsson",
@@ -1396,7 +1968,15 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7416033644911517696",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7416033644911517696/",
    "posted_at": 1768120204,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "systemverilog",
+    "asic",
+    "fpga",
+    "verification",
+    "uvm",
+    "opensource"
+   ]
   },
   {
    "author_id": "petermonsson",
@@ -1407,7 +1987,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7400856511016529920",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7400856511016529920/",
    "posted_at": 1764501693,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "petermonsson",
@@ -1418,7 +1999,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:activity:7396509285570052096",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7396509285570052096/",
    "posted_at": 1763465234,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   },
   {
    "author_id": "ayengec",
@@ -1429,7 +2011,14 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7029947612556353536",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7029947612556353536/",
    "posted_at": 1676070120,
-   "is_repost": false
+   "is_repost": false,
+   "tags": [
+    "kahramanmaraagn",
+    "earthquake",
+    "earthquakeinturkey",
+    "earthquaketurkey",
+    "earthquakerelief"
+   ]
   },
   {
    "author_id": "ayengec",
@@ -1440,7 +2029,8 @@
    "embed_url": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:6973659669676380160",
    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:6973659669676380160/",
    "posted_at": 1662650029,
-   "is_repost": false
+   "is_repost": false,
+   "tags": []
   }
  ]
 }

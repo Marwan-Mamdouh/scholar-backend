@@ -21,11 +21,19 @@ const isSafePost = (p: unknown): p is FeedPost => {
   );
 };
 
+const TAG = /^[\p{L}\p{N}_-]{1,60}$/u;
+
+/** Hashtags are display text and filter keys: keep short word-like strings, lowercased, unique. */
+const sanitizeTags = (tags: unknown): string[] =>
+  Array.isArray(tags)
+    ? [...new Set(tags.filter((t): t is string => typeof t === "string" && TAG.test(t)).map((t) => t.toLowerCase()))]
+    : [];
+
 export function sanitizeFeed(input: unknown): FeedData {
   const raw = (input ?? {}) as { generated_at?: unknown; posts?: unknown };
   const posts = (Array.isArray(raw.posts) ? raw.posts : [])
     .filter(isSafePost)
-    .map((p) => ({ ...p, author_kind: p.author_kind === "company" ? "company" : "in" }) as FeedPost)
+    .map((p) => ({ ...p, author_kind: p.author_kind === "company" ? "company" : "in", tags: sanitizeTags(p.tags) }) as FeedPost)
     .toSorted((a, b) => (b.posted_at ?? 0) - (a.posted_at ?? 0));
 
   return {

@@ -47,6 +47,19 @@ describe("sanitizeFeed", () => {
   });
 });
 
+describe("sanitizeFeed tags", () => {
+  it("keeps word-like hashtags, lowercased and unique; defaults to []", () => {
+    const { posts } = sanitizeFeed({
+      posts: [
+        post({ tags: ["ASIC", "asic", "vlsi", "<script>", "", 7, "a".repeat(61), "système"] }),
+        post({ post_urn: "urn:li:activity:2" }),
+        post({ post_urn: "urn:li:activity:3", tags: "asic" }),
+      ],
+    });
+    expect(posts.map((p) => p.tags)).toEqual([["asic", "vlsi", "système"], [], []]);
+  });
+});
+
 describe("getAuthors", () => {
   it("groups posts per author with counts, most recently active first", () => {
     const authors = getAuthors(

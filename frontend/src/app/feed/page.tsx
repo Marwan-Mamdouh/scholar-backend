@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ToolsContainer, ToolsHero } from "@/src/features/tools";
-import { FeedExplorer, getAuthors, loadFeed } from "@/src/features/feed";
+import { FeedExplorer, feedNow, getAuthors, loadFeed } from "@/src/features/feed";
 
 export const metadata: Metadata = {
   title: "NEXUS | Feed",
@@ -46,7 +46,7 @@ export default async function FeedPage() {
       />
 
       <ToolsContainer className="mt-14">
-        <FeedExplorer posts={posts} authors={authors} />
+        <FeedExplorer posts={posts} authors={authors} now={feedNow(generated_at, posts)} />
       </ToolsContainer>
     </main>
   );
