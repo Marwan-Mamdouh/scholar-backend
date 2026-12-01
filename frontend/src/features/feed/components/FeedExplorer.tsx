@@ -26,7 +26,7 @@ const CARD_TAGS = 5;
 const EYEBROW = "flex items-center gap-3 font-secondary text-xs uppercase tracking-eyebrow text-accent-300";
 
 const pill = (active: boolean) =>
-  `cursor-pointer rounded-full border px-2.5 py-1 text-left font-main text-xs tracking-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-300 ${
+  `shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 text-left font-main text-xs tracking-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-300 ${
     active
       ? "border-accent-300 bg-accent-400/15 text-accent-100"
       : "border-neutral-600 text-neutral-100 hover:border-neutral-400 hover:text-neutral-50"
@@ -99,21 +99,22 @@ const FeedExplorer = ({ posts, authors, now }: FeedExplorerProps) => {
   const dirty = filters.category || filters.tag || filters.window || filters.sort || filters.author || filters.search || filters.kind !== "all";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[18rem_1fr] lg:gap-10">
-      <aside className="flex flex-col gap-5 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1 lg:[scrollbar-color:var(--color-neutral-600)_transparent] lg:[scrollbar-width:thin]">
+    // minmax(0,…) tracks + min-w-0: the horizontally scrolling author strip must not widen the page on mobile.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-10">
+      <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1 lg:[scrollbar-color:var(--color-neutral-600)_transparent] lg:[scrollbar-width:thin]">
         <div className="flex flex-col gap-3">
           <p className={EYEBROW}>
             Topics
             <span aria-hidden className="h-px flex-1 bg-neutral-700" />
           </p>
-          <ul className="flex flex-wrap gap-1.5" aria-label="Topics">
-            <li>
+          <ul className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-8 md:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0" aria-label="Topics">
+            <li className="shrink-0">
               <button type="button" aria-pressed={!filters.category} onClick={() => update({ category: "", tag: "" })} className={pill(!filters.category)}>
                 All topics
               </button>
             </li>
             {categories.map(({ id, label, count }) => (
-              <li key={id}>
+              <li key={id} className="shrink-0">
                 <button
                   type="button"
                   aria-pressed={filters.category === id}
@@ -232,7 +233,7 @@ const FeedExplorer = ({ posts, authors, now }: FeedExplorerProps) => {
         </div>
 
         {(tags.length > 0 || activeAuthor || dirty) && (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-8 md:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
             {tags.map(({ tag, count }) => (
               <button key={tag} type="button" aria-pressed={filters.tag === tag} onClick={() => pickTag(tag)} className={pill(filters.tag === tag)}>
                 <Hash aria-hidden className="mr-0.5 inline size-3 align-[-2px] text-neutral-300" />
@@ -245,7 +246,7 @@ const FeedExplorer = ({ posts, authors, now }: FeedExplorerProps) => {
                 #{filters.tag} <X aria-hidden className="size-3" />
               </button>
             )}
-            <span className="ml-auto flex items-center gap-4">
+            <span className="ml-auto flex shrink-0 items-center gap-4 whitespace-nowrap">
               {activeAuthor && (
                 <a
                   href={activeAuthor.url}
