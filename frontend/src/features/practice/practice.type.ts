@@ -1,5 +1,15 @@
 export type Difficulty = "Easy" | "Medium" | "Hard" | "Interview Challenge";
 
+/** A multiple-choice check shown under a question. */
+export interface QuizItem {
+  question: string;
+  choices: string[];
+  /** Index into choices. */
+  answer: number;
+  /** Why the answer is right, shown once the reader has picked. */
+  why: string;
+}
+
 export interface Figure {
   src: string; // under /public
   width: number;
@@ -32,6 +42,8 @@ export interface Question {
   /** Worked solution that is code: shown in a code block under the prose solution. */
   solutionCode?: string | null;
   solutionFigures?: Figure[];
+  /** Multiple-choice checks on this question's concepts. */
+  quiz?: QuizItem[];
   /** Original author of the question when it isn't the bank's author. */
   credit?: string | null;
 }

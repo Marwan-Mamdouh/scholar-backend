@@ -1,8 +1,13 @@
 // Server-only: imported by Server Components, so the question JSON never reaches the client bundle.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import analogRaw from "./data/analog.json";
 import systemverilogRaw from "./data/systemverilog.json";
 import siliconDVRaw from "../../../vendor/silicondv/practice/data/problems.json";
-import { SILICONDV_AUTHOR, fromSiliconDV, type SdvData } from "./silicondv.adapter";
+import { SILICONDV_AUTHOR, fromSiliconDV, interviewFromSiliconDV, type SdvData } from "./silicondv.adapter";
+
+// Her interview questions exist only in the site page itself (read at build time; cwd is the frontend root).
+const siliconDVSite = readFileSync(join(process.cwd(), "vendor/silicondv/index.html"), "utf8");
 import type {
   BankInfo,
   BankStat,
@@ -51,6 +56,14 @@ const DEFS: BankDef[] = [
       "Hands-on SVA, SystemVerilog and UVM problems from beginner to advanced, each with starter code, hints and a worked solution.",
     source: `Written by ${SILICONDV_AUTHOR} for SiliconDV (silicondv.com) and shared here with her permission. Every problem is hers; visit her site for the guides, quizzes and newsletter.`,
     raw: fromSiliconDV(siliconDVRaw as SdvData),
+  },
+  {
+    slug: "silicondv-interview",
+    name: "SiliconDV: DV Concepts",
+    description:
+      "Spoken interview questions across DV fundamentals, SystemVerilog, UVM, SVA, CDC, coverage and tricky scenarios, each with a model answer, the usual follow-up and the mistake candidates make.",
+    source: `Written by ${SILICONDV_AUTHOR} for SiliconDV (silicondv.com) and shared here with her permission. Every question and answer is hers.`,
+    raw: interviewFromSiliconDV(siliconDVSite),
   },
 ];
 

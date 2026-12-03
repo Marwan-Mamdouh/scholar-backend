@@ -9,6 +9,7 @@ import type { Figure, Question } from "../practice.type";
 import CodeBlock from "./CodeBlock";
 import DifficultyChip from "./DifficultyChip";
 import HintReveal from "./HintReveal";
+import QuizCheck from "./QuizCheck";
 import RichText from "./RichText";
 import SolvedToggle from "./SolvedToggle";
 
@@ -110,9 +111,12 @@ const QuestionDetail = ({ question: q, prev, next, bank, basePath, bankName }: Q
       <div className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:gap-12">
         <article className="flex min-w-0 flex-col gap-10">
           <Block label="Problem">
-            <p className="font-secondary text-base leading-loose whitespace-pre-line text-neutral-50">
-              <RichText text={q.problem} />
-            </p>
+            {/* Interview questions are their own title: don't print them twice. */}
+            {q.problem.trim() !== q.title.trim() && (
+              <p className="font-secondary text-base leading-loose whitespace-pre-line text-neutral-50">
+                <RichText text={q.problem} />
+              </p>
+            )}
             {q.figures?.length ? <Figures figures={q.figures} /> : null}
             {q.credit && <p className="font-secondary text-xs text-neutral-200">Credit: {q.credit}</p>}
           </Block>
@@ -136,6 +140,12 @@ const QuestionDetail = ({ question: q, prev, next, bank, basePath, bankName }: Q
               <HintReveal hints={q.hints} />
             </Block>
           )}
+
+          {q.quiz?.length ? (
+            <Block label="Check yourself">
+              <QuizCheck items={q.quiz} />
+            </Block>
+          ) : null}
 
           <div className="flex flex-col gap-3">
             {(q.solution || q.solutionCode) && (

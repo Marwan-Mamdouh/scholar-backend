@@ -1,7 +1,7 @@
 // Maps SiliconDV's practice data (vendor/silicondv, a git subtree of
 // github.com/AbinayaS-19/silicondv) onto our Question shape at load time, so a
 // `git subtree pull` is all it takes to pick up new problems.
-import type { Difficulty, Question } from "./practice.type";
+import type { Difficulty, Question, QuizItem } from "./practice.type";
 
 export const SILICONDV_AUTHOR = "Abinaya";
 export const SILICONDV_URL = "https://silicondv.com";
@@ -29,6 +29,7 @@ interface SdvProblem {
   constraints?: string[];
   hints?: string[];
   takeaway?: string | null;
+  quiz?: { q: string; choices: string[]; answer: number; why?: string }[];
 }
 
 export interface SdvData {
@@ -58,6 +59,7 @@ export const sdvNumericId = (num: string): number | null => {
 };
 
 const text = (s: string | null | undefined) => s?.trim() ?? "";
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const fromSiliconDV = (data: SdvData): Question[] => {
   const tracks = new Map(data.tracks.map((t) => [t.id, t.title]));
@@ -95,8 +97,112 @@ export const fromSiliconDV = (data: SdvData): Question[] => {
         notes: text(p.takeaway),
         solution: (isCode ? explanation : [text(p.solution), explanation].filter(Boolean).join("\n\n")) || null,
         solutionCode: isCode ? text(p.solution) || null : null,
+        quiz: toQuiz(p.quiz),
         credit: SILICONDV_CREDIT,
       },
     ];
   });
+};
+
+/** Keeps only well-formed items: a question, 2+ choices and an answer index that exists. */
+const toQuiz = (items: SdvProblem["quiz"]): QuizItem[] =>
+  (items ?? []).flatMap((it) =>
+    it.q?.trim() && it.choices?.length >= 2 && Number.isInteger(it.answer) && it.choices[it.answer] !== undefined
+      ? [{ question: it.q.trim(), choices: it.choices, answer: it.answer, why: text(it.why) }]
+      : [],
+  );
+
+// ---------------------------------------------------------------------------
+// Interview questions: these live only in the site's index.html, so we read them
+// from its (regular, hand-written) markup. The tests pin the counts, so an
+// upstream markup change fails loudly instead of silently dropping questions.
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+/** Tag-free, entity-decoded, whitespace-collapsed text of an HTML fragment; <code> becomes `backticks` for RichText. */
+export const htmlText = (html: string): string =>
+  html
+    .replace(/<code>([\s\S]*?)<\/code>/g, "`$1`")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e: string) =>
+      e[0] === "#"
+        ? String.fromCodePoint(e[1]?.toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1)))
+        : (ENTITIES[e.toLowerCase()] ?? m),
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+
+const paragraphs = (html: string) => [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => htmlText(m[1]!)).filter(Boolean);
+
+/** The text after a note's <strong> label, e.g. "Common follow up". */
+const note = (html: string, label: string) => {
+  const m = new RegExp(`<strong>\\s*${label}\\s*</strong>([\\s\\S]*?)</div>`, "i").exec(html);
+  return m ? htmlText(m[1]!) : "";
+};
+
+const interviewQuestion = (
+  id: number,
+  section: string,
+  sectionSlug: string,
+  question: string,
+  answer: string,
+  extra: Partial<Question> = {},
+): Question => ({
+  id,
+  section,
+  sectionSlug,
+  topic: section,
+  subtopic: "",
+  type: "Interview",
+  difficulty: null,
+  title: question,
+  code: null,
+  problem: question,
+  requirements: [],
+  constraints: [],
+  skills: [],
+  hints: [],
+  mistakes: [],
+  notes: "",
+  solution: answer || null,
+  credit: SILICONDV_CREDIT,
+  ...extra,
+});
+
+/** "DV fundamentals" … "Scenarios" groups: model answer, follow-up, common mistake and interviewer tip. */
+const groupedInterviewQuestions = (html: string): Question[] =>
+  [...html.matchAll(/<section class="question-group" id="iq-([\w-]+)"[\s\S]*?<\/section>/g)].flatMap((g, gi) => {
+    const block = g[0];
+    const section = htmlText(/<h3[^>]*>([\s\S]*?)<\/h3>/.exec(block)?.[1] ?? g[1]!);
+    return [...block.matchAll(/<article class="interview-question">([\s\S]*?)<\/article>/g)].map((a, ai) => {
+      const body = a[1]!;
+      const answerHtml = body.replace(/<div class="answer-notes">[\s\S]*?<\/div><\/div>/, "").replace(/<p class="interview-tip">[\s\S]*?<\/p>/, "");
+      const followUp = note(body, "Common follow up");
+      const answer = [...paragraphs(answerHtml), followUp && `Common follow-up: ${followUp}`].filter(Boolean).join("\n\n");
+      const mistake = note(body, "Mistake candidates make");
+      const tip = /<p class="interview-tip">([\s\S]*?)<\/p>/.exec(body)?.[1] ?? "";
+      return interviewQuestion(
+        (gi + 1) * 100 + ai + 1,
+        section,
+        slugify(section),
+        htmlText(/<h4>([\s\S]*?)<\/h4>/.exec(body)?.[1] ?? ""),
+        answer,
+        { mistakes: mistake ? [mistake] : [], notes: capitalize(htmlText(tip).replace(/^Interview tip:\s*/i, "")) },
+      );
+    });
+  });
+
+/** The short <details> Q&As on the "Interview practice" page. */
+const quickInterviewQuestions = (html: string, firstId: number): Question[] => {
+  const page = /<section[^>]*id="interview"[\s\S]*?<div class="answer-set">([\s\S]*?)<\/div>\s*<nav/.exec(html)?.[1] ?? "";
+  return [...page.matchAll(/<details>\s*<summary>([\s\S]*?)<\/summary>\s*<div class="answer">([\s\S]*?)<\/div>\s*<\/details>/g)].map(
+    (d, i) => interviewQuestion(firstId + i, "Quick answers", "quick-answers", htmlText(d[1]!), paragraphs(d[2]!).join("\n\n")),
+  );
+};
+
+/** Every interview question on silicondv.com: the 7 topic groups (ids 101…), then the quick answers (ids 801…). */
+export const interviewFromSiliconDV = (html: string): Question[] => {
+  const grouped = groupedInterviewQuestions(html);
+  const lastGroup = Math.max(0, ...grouped.map((q) => Math.floor(q.id / 100)));
+  return [...grouped, ...quickInterviewQuestions(html, (lastGroup + 1) * 100 + 1)];
 };
