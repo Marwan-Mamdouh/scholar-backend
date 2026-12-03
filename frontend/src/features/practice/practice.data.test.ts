@@ -16,8 +16,8 @@ import {
 const PUBLIC = resolve(__dirname, "../../../public");
 
 describe("banks", () => {
-  it("lists both banks in hub order with their routes", () => {
-    expect(getBankSlugs()).toEqual(["systemverilog", "analog"]);
+  it("lists every bank in hub order with their routes", () => {
+    expect(getBankSlugs()).toEqual(["systemverilog", "analog", "silicondv"]);
     expect(bankPath("analog")).toBe("/practice/analog");
     expect(getBankInfo("nope")).toBeUndefined();
     expect(getQuestions("nope")).toEqual([]);

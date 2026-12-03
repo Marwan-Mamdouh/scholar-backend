@@ -29,6 +29,8 @@ export interface Question {
   figures?: Figure[];
   /** Worked solution, hidden behind a reveal. */
   solution?: string | null;
+  /** Worked solution that is code: shown in a code block under the prose solution. */
+  solutionCode?: string | null;
   solutionFigures?: Figure[];
   /** Original author of the question when it isn't the bank's author. */
   credit?: string | null;

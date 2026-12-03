@@ -1,6 +1,8 @@
 // Server-only: imported by Server Components, so the question JSON never reaches the client bundle.
 import analogRaw from "./data/analog.json";
 import systemverilogRaw from "./data/systemverilog.json";
+import siliconDVRaw from "../../../vendor/silicondv/practice/data/problems.json";
+import { SILICONDV_AUTHOR, fromSiliconDV, type SdvData } from "./silicondv.adapter";
 import type {
   BankInfo,
   BankStat,
@@ -42,6 +44,14 @@ const DEFS: BankDef[] = [
       "Collected from public LinkedIn posts in the analog design community. Questions shared by another author name them in the credit line.",
     raw: analogRaw,
   },
+  {
+    slug: "silicondv",
+    name: "SiliconDV: Design Verification",
+    description:
+      "Hands-on SVA, SystemVerilog and UVM problems from beginner to advanced, each with starter code, hints and a worked solution.",
+    source: `Written by ${SILICONDV_AUTHOR} for SiliconDV (silicondv.com) and shared here with her permission. Every problem is hers; visit her site for the guides, quizzes and newsletter.`,
+    raw: fromSiliconDV(siliconDVRaw as SdvData),
+  },
 ];
 
 interface Bank extends Omit<BankDef, "raw"> {
@@ -80,7 +90,7 @@ export const getQuestions = (slug: string): Question[] => bank(slug)?.questions 
 export const getQuestion = (slug: string, id: number): Question | undefined => bank(slug)?.byId.get(id);
 
 export const getSummaries = (slug: string): QuestionSummary[] =>
-  getQuestions(slug).map(({ id, section, sectionSlug, topic, type, difficulty, title, code, skills, figures, solution }) => ({
+  getQuestions(slug).map(({ id, section, sectionSlug, topic, type, difficulty, title, code, skills, figures, solution, solutionCode }) => ({
     id,
     section,
     sectionSlug,
@@ -91,7 +101,7 @@ export const getSummaries = (slug: string): QuestionSummary[] =>
     skills,
     hasCode: Boolean(code?.trim()),
     hasFigure: Boolean(figures?.length),
-    hasSolution: Boolean(solution?.trim()),
+    hasSolution: Boolean(solution?.trim() || solutionCode?.trim()),
   }));
 
 export const getFacets = (slug: string): PracticeFacets => {

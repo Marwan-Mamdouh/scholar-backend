@@ -138,12 +138,15 @@ const QuestionDetail = ({ question: q, prev, next, bank, basePath, bankName }: Q
           )}
 
           <div className="flex flex-col gap-3">
-            {q.solution && (
+            {(q.solution || q.solutionCode) && (
               <Reveal icon={<Lightbulb className="size-4 text-primary-300" />} title="Worked solution">
-                <div className="flex flex-col gap-4">
-                  <p className="font-secondary text-sm leading-relaxed whitespace-pre-line text-neutral-50">
-                    <RichText text={q.solution} />
-                  </p>
+                <div className="flex min-w-0 flex-col gap-4">
+                  {q.solutionCode?.trim() && <CodeBlock code={q.solutionCode} />}
+                  {q.solution && (
+                    <p className="font-secondary text-sm leading-relaxed whitespace-pre-line text-neutral-50">
+                      <RichText text={q.solution} />
+                    </p>
+                  )}
                   {q.solutionFigures?.length ? <Figures figures={q.solutionFigures} /> : null}
                 </div>
               </Reveal>
