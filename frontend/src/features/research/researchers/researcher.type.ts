@@ -16,11 +16,63 @@ export interface AcademicResearcher {
   updatedAt: string;
 }
 
-/** Query params supported by GET /api/researchers */
-export interface ResearcherQuery {
+/** Sortable fields supported by GET /api/researchers */
+export type ResearcherSortField =
+  | "id"
+  | "firstName"
+  | "lastName"
+  | "mainTopic"
+  | "institutionName"
+  | "department";
+
+export type SortOrder = "asc" | "desc";
+
+/** Values available in the full researcher catalog. */
+export interface ResearcherFacets {
+  topics: string[];
+  departments: string[];
+  universities: string[];
+}
+
+/** Query params supported by GET /api/researchers. */
+export interface ResearcherQuery extends Partial<ResearcherFacets> {
   page?: number;
   limit?: number;
+  sortBy?: ResearcherSortField;
+  sortOrder?: SortOrder;
+  researcher?: string;
+  firstName?: string;
+  lastName?: string;
+  mainTopic?: string;
+  institutionName?: string;
+  department?: string;
 }
+
+export interface ResearcherFilters extends ResearcherFacets {
+  search: string;
+}
+
+/** Payload for POST /api/researchers (auth required) */
+export interface CreateResearcherInput {
+  firstName: string;
+  lastName: string;
+  institutionName?: string | null;
+  mainTopic?: string | null;
+  department?: string | null;
+  scholarId?: string | null;
+}
+
+/** Partial payload for PATCH /api/researchers/:id (auth required) */
+export type UpdateResearcherInput = Partial<CreateResearcherInput>;
+
+/** Normalized error categories for UI branching */
+export type ResearcherErrorKind =
+  | "unauthorized"
+  | "not_found"
+  | "validation"
+  | "network"
+  | "server"
+  | "unknown";
 
 /* ---- Semantic Scholar payloads proxied by GET /api/search and POST /api/analyze ---- */
 
@@ -88,6 +140,9 @@ export interface ResearcherSummary {
   stats?: ResearcherStats;
   tags: string[];
   bookmarked?: boolean;
+  /** Retained in the view model, not rendered on cards */
+  scholarId?: string | null;
+  createdAt?: string;
 }
 
 export interface ResearchPaper {

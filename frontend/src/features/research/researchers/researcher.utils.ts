@@ -4,6 +4,7 @@ import type {
   FieldShare,
   PaperSort,
   ResearchPaper,
+  ResearcherFilters,
   ResearcherSummary,
   ScholarAuthor,
   ScholarCollaborator,
@@ -35,11 +36,22 @@ export function cleanName(name: string): string {
   return cleaned.replace(/,.*/, "").trim();
 }
 
+function withoutTrailingNote(label: string): string {
+  return label.trim().replace(/(?:^|\s)\([^()]*\)$/u, "").trimEnd();
+}
+
+function firstLetter(word: string): string {
+  return word.match(/\p{L}/u)?.[0] ?? "";
+}
+
 export function getInitials(name: string): string {
-  const words = cleanName(name).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "?";
-  const first = words[0][0];
-  const last = words.length > 1 ? words[words.length - 1][0] : "";
+  const initials = withoutTrailingNote(cleanName(name))
+    .split(/\s+/)
+    .map(firstLetter)
+    .filter(Boolean);
+  if (initials.length === 0) return "?";
+  const [first] = initials;
+  const last = initials.length > 1 ? initials.at(-1) : "";
   return `${first}${last}`.toUpperCase();
 }
 
@@ -84,8 +96,8 @@ const MINOR_WORDS = new Set(["of", "in", "the", "for", "and", "at", "de"]);
 
 /** Short badge label for an institution, or undefined when none can be derived. */
 export function abbreviateUniversity(name: string | null | undefined): string | undefined {
-  if (!hasValue(name)) return undefined;
-  const trimmed = name.trim();
+  const trimmed = withoutTrailingNote(name ?? "");
+  if (!hasValue(trimmed)) return undefined;
   const known = KNOWN_ABBREVIATIONS[trimmed.toLowerCase()];
   if (known) return known;
   if (trimmed.length <= 14) return trimmed;
@@ -93,8 +105,9 @@ export function abbreviateUniversity(name: string | null | undefined): string | 
   const acronym = trimmed
     .split(/[\s,\-]+/)
     .filter((word) => word.length > 1 && !MINOR_WORDS.has(word.toLowerCase()))
-    .map((word) => word[0].toUpperCase())
-    .join("");
+    .map(firstLetter)
+    .join("")
+    .toUpperCase();
   return acronym.length >= 2 ? acronym : undefined;
 }
 
@@ -119,7 +132,46 @@ export function toResearcherSummary(researcher: AcademicResearcher): ResearcherS
     university,
     universityAbbr: abbreviateUniversity(university),
     tags,
+    scholarId: researcher.scholarId ?? null,
+    createdAt: researcher.createdAt,
   };
+}
+
+export const EMPTY_RESEARCHER_FILTERS: ResearcherFilters = {
+  search: "",
+  topics: [],
+  departments: [],
+  universities: [],
+};
+
+/** Stable key for a filter combination; search is trimmed so trailing spaces don't refetch. */
+export function researcherFiltersKey(filters: ResearcherFilters): string {
+  return JSON.stringify({
+    search: filters.search.trim(),
+    topics: [...filters.topics].sort(),
+    departments: [...filters.departments].sort(),
+    universities: [...filters.universities].sort(),
+  });
+}
+
+export function hasActiveResearcherFilters(filters: ResearcherFilters): boolean {
+  return researcherFiltersKey(filters) !== researcherFiltersKey(EMPTY_RESEARCHER_FILTERS);
+}
+
+/** Appends incoming researchers while preserving order and preventing duplicate ids. */
+export function mergeUniqueResearchers(
+  existing: AcademicResearcher[],
+  incoming: AcademicResearcher[],
+): AcademicResearcher[] {
+  const seen = new Set(existing.map((item) => item.id));
+  const merged = [...existing];
+  for (const item of incoming) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      merged.push(item);
+    }
+  }
+  return merged;
 }
 
 /** 3200 → "3.2k", 12100 → "12.1k", 1250000 → "1.3M". */
