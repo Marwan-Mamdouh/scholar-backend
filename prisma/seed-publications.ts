@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import type { Publisher } from "@prisma/client";
 import { db } from "../src/db/db_config.js";
 
 // ─────────────────────────────────────────────
@@ -18,6 +19,23 @@ const PUBLISHERS = [
   "Sage",
   "MDPI",
 ] as const;
+
+type PublisherLabel = (typeof PUBLISHERS)[number];
+
+const PUBLISHER_PRISMA_MAP: Record<PublisherLabel, Publisher> = {
+  IEEE: "IEEE",
+  APS: "APS",
+  "Royal Society": "RoyalSociety",
+  Frontrier: "Frontrier",
+  ACS: "ACS",
+  ACM: "ACM",
+  "Taylor & Francis": "TaylorAFrancis",
+  Oxford: "Oxford",
+  ElSevier: "ElSevier",
+  Springer: "Springer",
+  Sage: "Sage",
+  MDPI: "MDPI",
+};
 
 const PUBLICATION_TYPES = ["Transaction", "Magazine", "Journal", "Letter"] as const;
 
@@ -43,8 +61,13 @@ function normalizeAccessType(raw: string): string | null {
   const mapped = value.replace(/\s+/g, "_");
   if ((PUBLICATION_ACCESS_TYPES as readonly string[]).includes(value)) return mapped;
   // Try direct underscore form already
-  if ((PUBLICATION_ACCESS_TYPES as readonly string[]).map((v) => v.replace(/\s+/g, "_")).includes(mapped))
+  if (
+    (PUBLICATION_ACCESS_TYPES as readonly string[])
+      .map((v) => v.replace(/\s+/g, "_"))
+      .includes(mapped)
+  ) {
     return mapped;
+  }
   return null;
 }
 
@@ -52,6 +75,11 @@ function enumMatch<T extends readonly string[]>(list: T, raw: string): T[number]
   const value = raw.trim();
   if ((list as readonly string[]).includes(value)) return value as T[number];
   return null;
+}
+
+function matchPublisherCI(raw: string): PublisherLabel | null {
+  const lower = raw.trim().toLowerCase();
+  return PUBLISHERS.find((p) => p.toLowerCase() === lower) ?? null;
 }
 
 // ─────────────────────────────────────────────
@@ -77,6 +105,7 @@ const COL = {
   citescore: "CiteScore",
   website: "Website Link",
   scope: "Journal Scope",
+  publisher: "Publisher",
 } as const;
 
 // ─────────────────────────────────────────────
@@ -104,7 +133,9 @@ function extractCellValue(cell: ExcelJS.Cell): unknown {
 
 function numOrNull(v: unknown): number | null {
   if (v === undefined || v === null || v === "") return null;
-  const n = Number(v);
+  const s = String(v).trim();
+  if (s === "") return null;
+  const n = Number(s);
   return Number.isNaN(n) ? null : n;
 }
 
@@ -117,8 +148,17 @@ function strOrNull(v: unknown): string | null {
 function stripIssn(v: unknown): string | null {
   const s = strOrNull(v);
   if (!s) return null;
-  const cleaned = s.replace(/[-\s]/g, "");
-  return cleaned.length === 8 ? cleaned : null;
+  const cleaned = s.replace(/[-\s]/g, "").toUpperCase();
+  return /^[0-9]{7}[0-9X]$/.test(cleaned) ? cleaned : null;
+}
+
+function isValidHttpUrl(s: string): boolean {
+  try {
+    const u = new URL(s);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 // ─────────────────────────────────────────────
@@ -132,60 +172,139 @@ interface RowResult {
   warnings: string[];
 }
 
-function processRow(raw: Record<string, unknown>, rowNumber: number): RowResult {
+interface ValidationContext {
+  seenIssns: Map<string, number>;
+  seenEissns: Map<string, number>;
+}
+
+function processRow(
+  raw: Record<string, unknown>,
+  rowNumber: number,
+  ctx?: ValidationContext,
+): RowResult {
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  const title = strOrNull(raw[COL.title]) ?? `Row ${rowNumber}`;
-  if (!strOrNull(raw[COL.title])) warnings.push("title: empty, will default to row number");
+  // Required #1: Publication Title
+  const rawTitle = strOrNull(raw[COL.title]);
+  const title = rawTitle ?? `Row ${rowNumber}`;
+  if (!rawTitle) {
+    errors.push("Publication Title: required, cannot be empty");
+  }
 
+  // Required #2: Website Link (URL)
+  const website = strOrNull(raw[COL.website]);
+  if (!website) {
+    errors.push("Website Link: required, cannot be empty");
+  } else if (website.length > 500) {
+    errors.push(`Website Link: exceeds 500 characters (${website.length})`);
+  } else if (!isValidHttpUrl(website)) {
+    errors.push(`Website Link: "${website}" is not a valid http(s) URL`);
+  }
+
+  // Optional: Primary Domain & Sub-Category
   const domain = strOrNull(raw[COL.domain]);
-  if (!domain) errors.push("Primary Domain: required, cannot be empty");
-
   const subCategory = strOrNull(raw[COL.subCategory]);
-  if (!subCategory) errors.push("Sub-Category: required, cannot be empty");
+  if (domain && domain.length > 255) {
+    errors.push(`Primary Domain: exceeds 255 characters (${domain.length})`);
+  }
+  if (subCategory && subCategory.length > 255) {
+    errors.push(`Sub-Category: exceeds 255 characters (${subCategory.length})`);
+  }
+  if (subCategory && !domain) {
+    warnings.push(
+      "Sub-Category provided without Primary Domain; category link will be skipped",
+    );
+  } else if (domain && !subCategory) {
+    warnings.push(
+      "Primary Domain provided without Sub-Category; domain will be created without linking publication",
+    );
+  }
 
+  // Optional: Acronym & Specific Focus / Scope length checks
+  const acronym = strOrNull(raw[COL.acronym]);
+  if (acronym && acronym.length > 100) {
+    errors.push(`Publication Acronym: exceeds 100 characters (${acronym.length})`);
+  }
+  const focusScope = strOrNull(raw[COL.focusScope]);
+  if (focusScope && focusScope.length > 500) {
+    errors.push(`Specific Focus / Scope: exceeds 500 characters (${focusScope.length})`);
+  }
+
+  // Optional: Publisher column (validated if present; overrides CLI publisher when filled)
+  const rawPub = strOrNull(raw[COL.publisher]);
+  if (rawPub) {
+    const matchedPub = matchPublisherCI(rawPub);
+    if (!matchedPub) {
+      errors.push(
+        `Publisher: "${rawPub}" is not a valid value (${PUBLISHERS.join(", ")})`,
+      );
+    }
+  }
+
+  // Optional: Publication Type (validated if present)
   const type = strOrNull(raw[COL.type]);
-  let publicationType: string | null = null;
   if (type) {
-    publicationType = enumMatch(PUBLICATION_TYPES, type);
-    if (!publicationType) errors.push(`Publication Type: "${type}" is not a valid value`);
-  } else {
-    errors.push("Publication Type: required");
+    const publicationType = enumMatch(PUBLICATION_TYPES, type);
+    if (!publicationType) {
+      errors.push(
+        `Publication Type: "${type}" is not a valid value (${PUBLICATION_TYPES.join("/")})`,
+      );
+    }
   }
 
+  // Optional: Open Access Type (validated if present)
   const oaRaw = strOrNull(raw[COL.openAccess]);
-  let openAccessType: string | null = null;
   if (oaRaw) {
-    openAccessType = normalizeAccessType(oaRaw);
-    if (!openAccessType)
+    const openAccessType = normalizeAccessType(oaRaw);
+    if (!openAccessType) {
       errors.push(`Open Access Type: "${oaRaw}" is not a valid value`);
-  } else {
-    errors.push("Open Access Type: required");
+    }
   }
 
+  // Optional: ISSN & eISSN (validated + uniqueness checked if present)
+  const rawIssn = strOrNull(raw[COL.issn]);
   const issn = stripIssn(raw[COL.issn]);
-  if (strOrNull(raw[COL.issn]) && !issn)
-    errors.push(`ISSN: "${raw[COL.issn]}" must be exactly 8 characters (after stripping hyphens)`);
+  if (rawIssn && !issn) {
+    errors.push(
+      `ISSN: "${rawIssn}" must be 8 valid ISSN characters (####-###X)`,
+    );
+  } else if (issn && ctx) {
+    const firstRow = ctx.seenIssns.get(issn);
+    if (firstRow !== undefined) {
+      errors.push(`ISSN: "${rawIssn}" duplicates row ${firstRow}`);
+    } else {
+      ctx.seenIssns.set(issn, rowNumber);
+    }
+  }
 
+  const rawEissn = strOrNull(raw[COL.eissn]);
   const eissn = stripIssn(raw[COL.eissn]);
-  if (strOrNull(raw[COL.eissn]) && !eissn)
-    errors.push(`eISSN: "${raw[COL.eissn]}" must be exactly 8 characters (after stripping hyphens)`);
+  if (rawEissn && !eissn) {
+    errors.push(
+      `eISSN: "${rawEissn}" must be 8 valid ISSN characters (####-###X)`,
+    );
+  } else if (eissn && ctx) {
+    const firstRow = ctx.seenEissns.get(eissn);
+    if (firstRow !== undefined) {
+      errors.push(`eISSN: "${rawEissn}" duplicates row ${firstRow}`);
+    } else {
+      ctx.seenEissns.set(eissn, rowNumber);
+    }
+  }
 
+  // Optional: Index & Quartile
   const index = strOrNull(raw[COL.index]);
-  let indexingService: string | null = null;
-  if (index) {
-    indexingService = enumMatch(PUBLICATION_INDICES, index);
-    if (!indexingService) errors.push(`Index: "${index}" is not a valid value (SCIE/ESCI/SSCI)`);
+  if (index && !enumMatch(PUBLICATION_INDICES, index)) {
+    errors.push(`Index: "${index}" is not a valid value (SCIE/ESCI/SSCI)`);
   }
 
   const quartile = strOrNull(raw[COL.quartile]);
-  let quartileVal: string | null = null;
-  if (quartile) {
-    quartileVal = enumMatch(QUARTILES, quartile);
-    if (!quartileVal) errors.push(`Quartile (JIF): "${quartile}" is not a valid value (Q1-Q4)`);
+  if (quartile && !enumMatch(QUARTILES, quartile)) {
+    errors.push(`Quartile (JIF): "${quartile}" is not a valid value (Q1-Q4)`);
   }
 
+  // Optional: Numeric metrics
   const metricFields = [
     [COL.jif, "Journal Impact Factor"],
     [COL.jif5, "5-Year Impact Factor"],
@@ -195,12 +314,15 @@ function processRow(raw: Record<string, unknown>, rowNumber: number): RowResult 
     [COL.citescore, "CiteScore"],
   ] as const;
 
-  let hasMetrics = false;
   for (const [field, label] of metricFields) {
-    const n = numOrNull(raw[field]);
-    if (n !== null) {
-      hasMetrics = true;
-      if (n < 0) errors.push(`${label}: must not be negative`);
+    const rawMetric = strOrNull(raw[field]);
+    if (rawMetric !== null) {
+      const n = numOrNull(rawMetric);
+      if (n === null) {
+        warnings.push(`${label}: "${rawMetric}" is not a valid number and will be ignored`);
+      } else if (n < 0) {
+        errors.push(`${label}: must not be negative`);
+      }
     }
   }
 
@@ -222,47 +344,61 @@ function processRow(raw: Record<string, unknown>, rowNumber: number): RowResult 
 async function importRow(
   raw: Record<string, unknown>,
   rowNumber: number,
-  publisher: string,
+  publisher: Publisher | null,
+  ctx: ValidationContext,
 ): Promise<RowResult> {
-  const validation = processRow(raw, rowNumber);
+  const validation = processRow(raw, rowNumber, ctx);
   if (validation.status === "fail") return validation;
 
   try {
-    const domainName = strOrNull(raw[COL.domain])!;
-    const subCatName = strOrNull(raw[COL.subCategory])!;
+    const domainName = strOrNull(raw[COL.domain]);
+    const subCatName = strOrNull(raw[COL.subCategory]);
 
-    const domain = await db.publicationDomain.upsert({
-      where: { name: domainName },
-      update: {},
-      create: { name: domainName },
-    });
+    let subCategoryId: number | null = null;
+    if (domainName) {
+      const domain = await db.publicationDomain.upsert({
+        where: { name: domainName },
+        update: {},
+        create: { name: domainName },
+      });
 
-    const existingSub = await db.publicationSubCategory.findFirst({
-      where: { name: subCatName, domainId: domain.id },
-    });
-    const subCategory =
-      existingSub ??
-      (await db.publicationSubCategory.create({
-        data: { name: subCatName, domainId: domain.id },
-      }));
+      if (subCatName) {
+        const subCategory = await db.publicationSubCategory.upsert({
+          where: {
+            domainId_name: {
+              domainId: domain.id,
+              name: subCatName,
+            },
+          },
+          update: {},
+          create: { name: subCatName, domainId: domain.id },
+        });
+        subCategoryId = subCategory.id;
+      }
+    }
 
-    const title = strOrNull(raw[COL.title]) ?? `Row ${rowNumber}`;
+    const title = strOrNull(raw[COL.title])!;
+    const website = strOrNull(raw[COL.website])!;
+    const rawType = strOrNull(raw[COL.type]);
+    const rawOa = strOrNull(raw[COL.openAccess]);
+    const rawPub = strOrNull(raw[COL.publisher]);
+    const resolvedPublisher: Publisher | null = rawPub
+      ? PUBLISHER_PRISMA_MAP[matchPublisherCI(rawPub)!]
+      : publisher;
 
     const publication = await db.academicPublication.create({
       data: {
-        subCategoryId: subCategory.id,
+        subCategoryId,
         acronym: strOrNull(raw[COL.acronym]),
-        publisher: publisher as any,
-        publicationType: enumMatch(PUBLICATION_TYPES, strOrNull(raw[COL.type])!) as any,
+        publisher: resolvedPublisher,
+        publicationType: rawType ? (enumMatch(PUBLICATION_TYPES, rawType) as any) : null,
         title,
         issn: stripIssn(raw[COL.issn]),
         eissn: stripIssn(raw[COL.eissn]),
-        URL: strOrNull(raw[COL.website]),
-        openAccessType: normalizeAccessType(strOrNull(raw[COL.openAccess])!) as any,
+        URL: website,
+        openAccessType: rawOa ? (normalizeAccessType(rawOa) as any) : null,
         specificFocusScope: strOrNull(raw[COL.focusScope]),
         journalScope: strOrNull(raw[COL.scope]),
-        workflow: "standard" as any,
-        subBucket: "CoreGold" as any,
       },
     });
 
@@ -293,20 +429,17 @@ async function importRow(
           publicationId: publication.id,
           metricYear,
           indexingService: index ? (enumMatch(PUBLICATION_INDICES, index) as any) : null,
-          impactFactor: impactFactor,
-          impactFactor5yr: impactFactor5yr,
+          impactFactor,
+          impactFactor5yr,
           quartile: quartile ? (enumMatch(QUARTILES, quartile) as any) : null,
-          jci: jci,
-          eigenfactor: eigenfactor,
+          jci,
+          eigenfactor,
           articleInfluenceScore: ais,
-          citescore: citescore,
-          totalCitations: 0,
-          articleDownloads: 0,
+          citescore,
         },
       });
     }
 
-    validation.status = validation.status === "warn" ? "warn" : "ok";
     return validation;
   } catch (err: any) {
     validation.status = "fail";
@@ -321,13 +454,21 @@ async function importRow(
 async function main() {
   const args = process.argv.slice(2);
   let dryRun = false;
+  let issuesOnly = false;
   let sheetArg: string | null = null;
+  let onlyPublisherArg: string | null = null;
   const positionalArgs: string[] = [];
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === "--dry-run") {
       dryRun = true;
+    } else if (arg === "--issues-only") {
+      issuesOnly = true;
+    } else if (arg === "--only-publisher") {
+      onlyPublisherArg = args[++i] ?? null;
+    } else if (arg.startsWith("--only-publisher=")) {
+      onlyPublisherArg = arg.slice("--only-publisher=".length);
     } else if (arg === "--sheet") {
       sheetArg = args[++i] ?? null;
     } else if (arg.startsWith("--sheet=")) {
@@ -339,19 +480,34 @@ async function main() {
 
   const [xlsxPath, publisherArg] = positionalArgs;
 
-  if (!xlsxPath || !publisherArg) {
+  if (!xlsxPath) {
     console.error(
-      "Usage: npx tsx prisma/seed-publications.ts <path-to-xlsx> <publisher> [--sheet <number|name>] [--dry-run]",
+      "Usage: npx tsx prisma/seed-publications.ts <path-to-xlsx> [publisher] [--sheet <number|name>] [--only-publisher <publisher>] [--dry-run] [--issues-only]",
     );
     console.error(`Valid publishers: ${PUBLISHERS.join(", ")}`);
     process.exit(1);
   }
 
-  const publisher = enumMatch(PUBLISHERS, publisherArg);
-  if (!publisher) {
-    console.error(`Invalid publisher "${publisherArg}".`);
-    console.error(`Valid publishers: ${PUBLISHERS.join(", ")}`);
-    process.exit(1);
+  let onlyPublisherLabel: PublisherLabel | null = null;
+  if (onlyPublisherArg) {
+    onlyPublisherLabel = matchPublisherCI(onlyPublisherArg);
+    if (!onlyPublisherLabel) {
+      console.error(`Invalid --only-publisher "${onlyPublisherArg}".`);
+      console.error(`Valid publishers: ${PUBLISHERS.join(", ")}`);
+      process.exit(1);
+    }
+  }
+
+  let publisherLabel: PublisherLabel | null = null;
+  let prismaPublisher: Publisher | null = null;
+  if (publisherArg) {
+    publisherLabel = matchPublisherCI(publisherArg);
+    if (!publisherLabel) {
+      console.error(`Invalid publisher "${publisherArg}".`);
+      console.error(`Valid publishers: ${PUBLISHERS.join(", ")}`);
+      process.exit(1);
+    }
+    prismaPublisher = PUBLISHER_PRISMA_MAP[publisherLabel];
   }
 
   const workbook = new ExcelJS.Workbook();
@@ -374,11 +530,13 @@ async function main() {
       console.error(`Sheet "${sheetArg}" not found. Available sheets: ${available}`);
       process.exit(1);
     }
-  } else {
+  } else if (publisherLabel) {
     worksheet =
       workbook.worksheets.find(
-        (ws) => ws.name.trim().toLowerCase() === publisher.toLowerCase(),
+        (ws) => ws.name.trim().toLowerCase() === publisherLabel!.toLowerCase(),
       ) ?? workbook.worksheets[0];
+  } else {
+    worksheet = workbook.worksheets[0];
   }
 
   if (!worksheet) {
@@ -386,18 +544,30 @@ async function main() {
     process.exit(1);
   }
 
-  const sheetIndex = workbook.worksheets.indexOf(worksheet) + 1;
-  console.log(`\n📄 Reading XLSX: ${xlsxPath}`);
-  console.log(`📑 Sheet: #${sheetIndex} ("${worksheet.name}")`);
-  console.log(`🏢 Publisher: ${publisher}`);
-  console.log(`🔍 Mode: ${dryRun ? "DRY-RUN (no DB writes)" : "IMPORT"}\n`);
-
   const headerRow = worksheet.getRow(1);
   const headers: string[] = [];
   headerRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
     const rawVal = extractCellValue(cell);
     headers[colNumber] = rawVal !== null && rawVal !== undefined ? String(rawVal).trim() : "";
   });
+
+  const hasPublisherCol = headers.includes(COL.publisher);
+  const sheetIndex = workbook.worksheets.indexOf(worksheet) + 1;
+  console.log(`\n📄 Reading XLSX: ${xlsxPath}`);
+  console.log(`📑 Sheet: #${sheetIndex} ("${worksheet.name}")`);
+  console.log(
+    `🏢 Publisher: ${
+      hasPublisherCol
+        ? publisherLabel
+          ? `from "Publisher" column (fallback: ${publisherLabel})`
+          : 'from "Publisher" column'
+        : (publisherLabel ?? "(none / optional)")
+    }`,
+  );
+  if (onlyPublisherLabel) {
+    console.log(`🎯 Filter: only rows where Publisher = "${onlyPublisherLabel}"`);
+  }
+  console.log(`🔍 Mode: ${dryRun ? "DRY-RUN (no DB writes)" : "IMPORT"}\n`);
 
   const rows: { raw: Record<string, unknown>; rowNumber: number }[] = [];
   worksheet.eachRow((row, rowNumber) => {
@@ -411,6 +581,12 @@ async function main() {
     });
     const isBlank = Object.values(raw).every((v) => strOrNull(v) === null);
     if (!isBlank) {
+      if (onlyPublisherLabel) {
+        const rowPub = strOrNull(raw[COL.publisher]);
+        if (!rowPub || rowPub.toLowerCase() !== onlyPublisherLabel.toLowerCase()) {
+          return;
+        }
+      }
       rows.push({ raw, rowNumber });
     }
   });
@@ -424,11 +600,16 @@ async function main() {
   let failCount = 0;
   let warnCount = 0;
 
+  const ctx: ValidationContext = {
+    seenIssns: new Map(),
+    seenEissns: new Map(),
+  };
+
   for (const item of rows) {
     const { raw, rowNumber } = item;
     const result = dryRun
-      ? processRow(raw, rowNumber)
-      : await importRow(raw, rowNumber, publisher);
+      ? processRow(raw, rowNumber, ctx)
+      : await importRow(raw, rowNumber, prismaPublisher, ctx);
 
     const icon = result.status === "ok" ? "✅" : result.status === "warn" ? "⚠️" : "❌";
     let line = `${icon} Row ${rowNumber} — "${result.title}"`;
@@ -439,7 +620,9 @@ async function main() {
       ].join("\n");
       line += `\n${details}`;
     }
-    console.log(line);
+    if (!issuesOnly || result.status !== "ok") {
+      console.log(line);
+    }
 
     if (result.status === "ok") okCount++;
     else if (result.status === "warn") warnCount++;
@@ -448,12 +631,12 @@ async function main() {
 
   console.log(`\n─────────────────────────────────`);
   console.log(`✅ ${okCount} valid`);
-  console.log(`⚠️  ${warnCount} warnings`);
+  console.log(`⚠️  ${warnCount} warnings (importable)`);
   console.log(`❌ ${failCount} failed`);
   console.log(`─────────────────────────────────`);
 
   if (!dryRun) {
-    console.log(`\n📊 Import complete for publisher: ${publisher}`);
+    console.log(`\n📊 Import complete for publisher: ${publisherLabel ?? "(none)"}`);
   }
 }
 

@@ -123,15 +123,17 @@ const publicationService = {
 
     async addPublication( publicationData: publication ){
         try {
-            const found = await db
-                .publicationSubCategory
-                .findUnique({
-                    where:{id:publicationData.subCategoryId}
-                })
-            
-            if (!found) {
-                console.error("Invalid data Error:", "subCategory isn't found in db");
-                throw new Error("Error adding Publication: subCategory not found.");
+            if (publicationData.subCategoryId) {
+                const found = await db
+                    .publicationSubCategory
+                    .findUnique({
+                        where:{id:publicationData.subCategoryId}
+                    })
+                
+                if (!found) {
+                    console.error("Invalid data Error:", "subCategory isn't found in db");
+                    throw new Error("Error adding Publication: subCategory not found.");
+                }
             }
     
             const newPublication = await db

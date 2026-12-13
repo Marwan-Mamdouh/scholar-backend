@@ -7,6 +7,7 @@ model PublicationSubCategory {
   domain       PublicationDomain     @relation(fields: [domainId], references: [id], onDelete: Cascade)
   publications AcademicPublication[]
 
+  @@unique([domainId, name])
   @@index([domainId])
   @@map("publicationSubcategories")
 }

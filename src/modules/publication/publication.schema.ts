@@ -146,37 +146,44 @@ export const subCategoryFilterSchema = z.object({
 
 
 export const publicationSchema = z.object({
-    subCategoryId: z.number().int(),
+    subCategoryId: z.number().int().optional().nullable(),
     acronym: z.string().max(100).optional().nullable(),
-    publisher: z.enum(Publisher),
-    publicationType: z.enum(PublicationType),
+    publisher: z.enum(Publisher).optional().nullable(),
+    publicationType: z.enum(PublicationType).optional().nullable(),
     title: z.string().min(1, "Title is required"),
     issn: z.string().length(8, "ISSN must be exactly 8 characters").optional().nullable(),
     eissn: z.string().length(8, "eISSN must be exactly 8 characters").optional().nullable(),
     issnCdrom: z.string().length(8, "CD-ROM ISSN must be exactly 8 characters").optional().nullable(),
-    URL: z.string().url("Invalid URL format").max(500).optional().nullable(),
+    URL: z.string().url("Invalid URL format").max(500),
     yearLunched: z.number().int().min(1000).max(2100).optional().nullable(),
-    openAccessType: z.enum(PublicationAccessType),
+    openAccessType: z.enum(PublicationAccessType).optional().nullable(),
     specificFocusScope: z.string().max(500).optional().nullable(),
-    workflow: z.enum(Workflow),
+    workflow: z.enum(Workflow).optional().nullable(),
     licenseType: z.enum(LicenseType).optional().nullable(),
     journalScope: z.string().optional().nullable(),
     imprint: z.string().optional().nullable(),
-    subBucket: z.enum(SubBucket),
+    subBucket: z.enum(SubBucket).optional().nullable(),
 });
 
 export const publicationPatchSchema = z.object({
     id: z.int(),
-    subCategoryId: z.number().int(), 
-    acronym: z.string().max(100).optional(), 
-    publicationType: z.enum(PublicationType), 
-    title: z.string(),
-    issn: z.string().length(8).optional(), 
-    eissn: z.string().length(8).optional(),
-    openAccessType: z.enum(PublicationAccessType), 
-    specificFocusScope: z.string().max(500).optional(), 
-    websiteLink: z.url().max(500).optional(), 
-    journalScope: z.string().optional(), 
+    subCategoryId: z.number().int().optional().nullable(),
+    acronym: z.string().max(100).optional().nullable(),
+    publisher: z.enum(Publisher).optional().nullable(),
+    publicationType: z.enum(PublicationType).optional().nullable(),
+    title: z.string().min(1, "Title cannot be empty").optional(),
+    issn: z.string().length(8).optional().nullable(),
+    eissn: z.string().length(8).optional().nullable(),
+    issnCdrom: z.string().length(8).optional().nullable(),
+    URL: z.string().url("Invalid URL format").max(500).optional(),
+    yearLunched: z.number().int().min(1000).max(2100).optional().nullable(),
+    openAccessType: z.enum(PublicationAccessType).optional().nullable(),
+    specificFocusScope: z.string().max(500).optional().nullable(),
+    workflow: z.enum(Workflow).optional().nullable(),
+    licenseType: z.enum(LicenseType).optional().nullable(),
+    journalScope: z.string().optional().nullable(),
+    imprint: z.string().optional().nullable(),
+    subBucket: z.enum(SubBucket).optional().nullable(),
 });
 
 export const publicationIDSchema = z.object({
@@ -204,8 +211,8 @@ export const publicationMetricsSchema = z.object({
     eigenfactor: z.number().nonnegative().optional().nullable(),
     articleInfluenceScore: z.number().nonnegative().optional().nullable(),
     citescore: z.number().nonnegative().optional().nullable(),
-    totalCitations: z.number().int().min(0, "Citations cannot be negative"),
-  articleDownloads: z.number().int().min(0, "Downloads cannot be negative"),
+    totalCitations: z.number().int().min(0, "Citations cannot be negative").optional().nullable(),
+    articleDownloads: z.number().int().min(0, "Downloads cannot be negative").optional().nullable(),
 });
 
 export const publicationMetricsPatchSchema = z.object({
@@ -222,8 +229,8 @@ export const publicationMetricsPatchSchema = z.object({
     eigenfactor: z.number().nonnegative().optional().nullable(),
     articleInfluenceScore: z.number().nonnegative().optional().nullable(),
     citescore: z.number().nonnegative().optional().nullable(),
-    totalCitations: z.number().int().min(0, "Citations cannot be negative"),
-  articleDownloads: z.number().int().min(0, "Downloads cannot be negative"),
+    totalCitations: z.number().int().min(0, "Citations cannot be negative").optional().nullable(),
+    articleDownloads: z.number().int().min(0, "Downloads cannot be negative").optional().nullable(),
 });
 
 export const publicationPricingPatchSchema = z.object({
