@@ -8,6 +8,7 @@ const PUBLISHERS = [
   "IEEE",
   "APS",
   "Royal Society",
+  "Frontrier",
   "ACS",
   "ACM",
   "Taylor & Francis",
@@ -319,13 +320,29 @@ async function importRow(
 // ─────────────────────────────────────────────
 async function main() {
   const args = process.argv.slice(2);
-  const dryRun = args.includes("--dry-run");
-  const filteredArgs = args.filter((a) => a !== "--dry-run");
+  let dryRun = false;
+  let sheetArg: string | null = null;
+  const positionalArgs: string[] = [];
 
-  const [xlsxPath, publisherArg] = filteredArgs;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--dry-run") {
+      dryRun = true;
+    } else if (arg === "--sheet") {
+      sheetArg = args[++i] ?? null;
+    } else if (arg.startsWith("--sheet=")) {
+      sheetArg = arg.slice("--sheet=".length);
+    } else {
+      positionalArgs.push(arg);
+    }
+  }
+
+  const [xlsxPath, publisherArg] = positionalArgs;
 
   if (!xlsxPath || !publisherArg) {
-    console.error("Usage: npx tsx prisma/seed-publications.ts <path-to-xlsx> <publisher> [--dry-run]");
+    console.error(
+      "Usage: npx tsx prisma/seed-publications.ts <path-to-xlsx> <publisher> [--sheet <number|name>] [--dry-run]",
+    );
     console.error(`Valid publishers: ${PUBLISHERS.join(", ")}`);
     process.exit(1);
   }
@@ -337,18 +354,43 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`\n📄 Reading XLSX: ${xlsxPath}`);
-  console.log(`🏢 Publisher: ${publisher}`);
-  console.log(`🔍 Mode: ${dryRun ? "DRY-RUN (no DB writes)" : "IMPORT"}\n`);
-
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(xlsxPath);
-  const worksheet = workbook.worksheets[0];
+
+  let worksheet: ExcelJS.Worksheet | undefined;
+  if (sheetArg !== null) {
+    const asNum = Number(sheetArg);
+    if (Number.isInteger(asNum) && asNum >= 1) {
+      worksheet = workbook.worksheets[asNum - 1];
+    } else {
+      worksheet = workbook.worksheets.find(
+        (ws) => ws.name.trim().toLowerCase() === sheetArg!.trim().toLowerCase(),
+      );
+    }
+    if (!worksheet) {
+      const available = workbook.worksheets
+        .map((ws, idx) => `${idx + 1}:"${ws.name}"`)
+        .join(", ");
+      console.error(`Sheet "${sheetArg}" not found. Available sheets: ${available}`);
+      process.exit(1);
+    }
+  } else {
+    worksheet =
+      workbook.worksheets.find(
+        (ws) => ws.name.trim().toLowerCase() === publisher.toLowerCase(),
+      ) ?? workbook.worksheets[0];
+  }
 
   if (!worksheet) {
     console.error("No worksheet found in the Excel file.");
     process.exit(1);
   }
+
+  const sheetIndex = workbook.worksheets.indexOf(worksheet) + 1;
+  console.log(`\n📄 Reading XLSX: ${xlsxPath}`);
+  console.log(`📑 Sheet: #${sheetIndex} ("${worksheet.name}")`);
+  console.log(`🏢 Publisher: ${publisher}`);
+  console.log(`🔍 Mode: ${dryRun ? "DRY-RUN (no DB writes)" : "IMPORT"}\n`);
 
   const headerRow = worksheet.getRow(1);
   const headers: string[] = [];
@@ -367,11 +409,14 @@ async function main() {
         raw[header] = extractCellValue(cell);
       }
     });
-    rows.push({ raw, rowNumber });
+    const isBlank = Object.values(raw).every((v) => strOrNull(v) === null);
+    if (!isBlank) {
+      rows.push({ raw, rowNumber });
+    }
   });
 
   if (rows.length === 0) {
-    console.error("No data rows found in the first sheet.");
+    console.error(`No data rows found in sheet #${sheetIndex} ("${worksheet.name}").`);
     process.exit(1);
   }
 
