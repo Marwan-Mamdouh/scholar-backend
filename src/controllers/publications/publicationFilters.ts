@@ -367,9 +367,27 @@ export async function getPublicationFacets() {
 
     return {
         subjects,
-        publicationTypes: [...new Set(groups.map(group => group.publicationType))].sort(),
-        accessModels: [...new Set(groups.map(group => group.openAccessType))].sort(),
-        publishers: [...new Set(groups.map(group => group.publisher))].sort(),
+        publicationTypes: [
+            ...new Set(
+                groups
+                    .map(group => group.publicationType)
+                    .filter((v): v is PublicationType => v !== null),
+            ),
+        ].sort(),
+        accessModels: [
+            ...new Set(
+                groups
+                    .map(group => group.openAccessType)
+                    .filter((v): v is PublicationAccessType => v !== null),
+            ),
+        ].sort(),
+        publishers: [
+            ...new Set(
+                groups
+                    .map(group => group.publisher)
+                    .filter((v): v is Publisher => v !== null),
+            ),
+        ].sort(),
         quartiles,
         impactFactor,
         citescore,

@@ -63,11 +63,12 @@ function Facet<T extends string | number>({
 }
 
 function labeledOptions<T extends string>(
-  values: T[],
-  labels: Record<T, string>,
+  values: readonly (T | null | undefined)[],
+  labels: Partial<Record<T, string>>,
 ) {
   return values
-    .map((value) => ({ value, label: labels[value] }))
+    .filter((value): value is T => typeof value === "string" && value.length > 0)
+    .map((value) => ({ value, label: labels[value] ?? value }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 

@@ -32,6 +32,7 @@ export const PUBLISHER_LABELS: Record<Publisher, string> = {
   APS: "APS",
   RoyalSociety: "Royal Society",
   Frontiers: "Frontiers",
+  Frontrier: "Frontiers",
   ACS: "ACS",
   ACM: "ACM",
   TaylorAFrancis: "Taylor & Francis",

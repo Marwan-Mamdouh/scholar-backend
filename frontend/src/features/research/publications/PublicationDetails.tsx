@@ -148,8 +148,15 @@ export default function PublicationDetails({
         <article className="flex min-w-0 flex-col gap-6">
           <header className="rounded-3xl border border-primary-300/60 bg-brand-gradient p-5 md:p-7">
             <p className="mb-3 text-sm text-accent-300">
-              {PUBLISHER_LABELS[publication.publisher] ?? publication.publisher}
-              {hasText(publication.acronym) ? ` · ${publication.acronym}` : ""}
+              {[
+                hasText(publication.publisher)
+                  ? (PUBLISHER_LABELS[publication.publisher] ??
+                    publication.publisher)
+                  : null,
+                hasText(publication.acronym) ? publication.acronym : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
             <h1 className="wrap-break-word text-2xl font-semibold text-primary-200 md:text-3xl">
               {publication.title}

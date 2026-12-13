@@ -243,45 +243,48 @@ export const createPublicationController = async (req, res) => {
             });
         }
 
-        const parsedSubCategoryId = parseInt(String(subCategoryId), 10);
-        if (isNaN(parsedSubCategoryId)) {
+        if (!URL || typeof URL !== "string" || !URL.trim()) {
             return res.status(400).json({
                 success: false,
-                message: "Valid subCategoryId is required",
+                message: "Publication URL is required",
             });
         }
 
-        if (!publisher || !publicationType || !openAccessType || !workflow) {
-            return res.status(400).json({
-                success: false,
-                message: "publisher, publicationType, openAccessType, and workflow are required fields",
-            });
-        }
+        let parsedSubCategoryId: number | null = null;
+        if (subCategoryId !== undefined && subCategoryId !== null && subCategoryId !== "") {
+            parsedSubCategoryId = parseInt(String(subCategoryId), 10);
+            if (isNaN(parsedSubCategoryId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "subCategoryId must be a valid integer when provided",
+                });
+            }
 
-        const subCategoryExists = await db.publicationSubCategory.findUnique({
-            where: { id: parsedSubCategoryId },
-        });
-
-        if (!subCategoryExists) {
-            return res.status(404).json({
-                success: false,
-                message: "Associated publication sub-category not found",
+            const subCategoryExists = await db.publicationSubCategory.findUnique({
+                where: { id: parsedSubCategoryId },
             });
+
+            if (!subCategoryExists) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Associated publication sub-category not found",
+                });
+            }
         }
 
         const newPublication = await db.academicPublication.create({
             data: {
                 subCategoryId: parsedSubCategoryId,
                 title: title.trim(),
-                publisher,
-                publicationType,
-                openAccessType,
-                workflow,
+                publisher: publisher ?? null,
+                publicationType: publicationType ?? null,
+                openAccessType: openAccessType ?? null,
+                workflow: workflow ?? null,
                 acronym: acronym ? String(acronym).trim() : null,
                 issn: issn ? String(issn).trim() : null,
                 eissn: eissn ? String(eissn).trim() : null,
                 issnCdrom: issnCdrom ? String(issnCdrom).trim() : null,
-                URL: URL ? String(URL).trim() : null,
+                URL: String(URL).trim(),
                 yearLunched: yearLunched ? parseInt(String(yearLunched), 10) : null,
                 specificFocusScope: specificFocusScope ? String(specificFocusScope).trim() : null,
                 licenseType: licenseType ?? null,

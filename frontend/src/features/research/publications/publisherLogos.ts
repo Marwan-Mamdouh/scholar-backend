@@ -184,8 +184,9 @@ export const PUBLISHER_LOGO_ALIASES: ReadonlyMap<string, PublisherLogoId> =
     ["the royal society", "royal-society"],
     ["royal society publishing", "royal-society"],
 
-    // Frontiers
+    // Frontiers (includes Prisma enum Frontrier)
     ["frontiers", "frontiers"],
+    ["frontrier", "frontiers"],
     ["frontiers media", "frontiers"],
     ["frontiers research foundation", "frontiers"],
 

@@ -423,4 +423,23 @@ describe("getPublicationFacetsWithCache", () => {
         expect(fourth.cache).toBe("MISS");
         expect(subCatSpy).toHaveBeenCalledTimes(3);
     });
+
+    it("filters out null values from publicationTypes, accessModels, and publishers facets", async () => {
+        vi.spyOn(db.publicationSubCategory, "findMany").mockResolvedValue([] as never);
+        vi.spyOn(
+            db.academicPublication as unknown as { groupBy: (...args: unknown[]) => Promise<unknown[]> },
+            "groupBy",
+        ).mockResolvedValue([
+            { publicationType: "Journal", openAccessType: "Full_Open_Access", publisher: "APS" },
+            { publicationType: null, openAccessType: null, publisher: null },
+            { publicationType: "Journal", openAccessType: null, publisher: "Frontrier" },
+        ]);
+        vi.spyOn(db.academicPublication, "count").mockResolvedValue(3 as never);
+        vi.spyOn(db, "$queryRaw").mockResolvedValue([] as never);
+
+        const result = await getPublicationFacetsWithCache(10_000);
+        expect(result.data.publicationTypes).toEqual(["Journal"]);
+        expect(result.data.accessModels).toEqual(["Full_Open_Access"]);
+        expect(result.data.publishers).toEqual(["APS", "Frontrier"]);
+    });
 });

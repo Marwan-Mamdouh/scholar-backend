@@ -24,6 +24,7 @@ export type Publisher =
   | "APS"
   | "RoyalSociety"
   | "Frontiers"
+  | "Frontrier"
   | "ACS"
   | "ACM"
   | "TaylorAFrancis"
@@ -116,10 +117,10 @@ export interface PublicationEditorialStat {
 
 export interface Publication {
   id: number;
-  subCategoryId: number;
+  subCategoryId: number | null;
   acronym: string | null;
-  publisher: Publisher;
-  publicationType: PublicationType;
+  publisher: Publisher | null;
+  publicationType: PublicationType | null;
   title: string;
   issn: string | null;
   eissn: string | null;
@@ -127,9 +128,9 @@ export interface Publication {
   URL: string | null;
   yearLunched: number | null;
   launchYear?: number | null;
-  openAccessType: PublicationAccessType;
+  openAccessType: PublicationAccessType | null;
   specificFocusScope: string | null;
-  workflow: Workflow;
+  workflow: Workflow | null;
   licenseType: LicenseType | null;
   journalScope: string | null;
   imprint: string | null;
