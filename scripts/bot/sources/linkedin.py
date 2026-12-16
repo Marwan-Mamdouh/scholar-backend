@@ -20,9 +20,9 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from models import Job
 
 try:  # final project layout
-    from sources.http_utils import get_text_ephemeral
+    from sources.http_utils import HttpTextResult, fetch_text_ephemeral
 except ModuleNotFoundError:  # local flat-file test layout
-    from http_utils import get_text_ephemeral
+    from http_utils import HttpTextResult, fetch_text_ephemeral
 
 log = logging.getLogger(__name__)
 
@@ -86,6 +86,10 @@ TARGET_MAX_JOBS_PER_RUN = int(os.getenv("LINKEDIN_MAX_JOBS_PER_RUN", "35"))
 
 DEFAULT_REQUEST_DELAY_SECONDS = float(os.getenv("LINKEDIN_REQUEST_DELAY", "30"))
 DEFAULT_MAX_PAGES_PER_SEARCH = int(os.getenv("LINKEDIN_MAX_PAGES_PER_SEARCH", "1"))
+DEFAULT_MAX_RETRIES = int(os.getenv("LINKEDIN_MAX_RETRIES", "2"))
+DEFAULT_BACKOFF_BASE_SECONDS = float(os.getenv("LINKEDIN_BACKOFF_BASE", "25"))
+DEFAULT_MAX_CONSECUTIVE_FAILURES = int(os.getenv("LINKEDIN_MAX_CONSECUTIVE_FAILURES", "3"))
+_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 PAGE_SIZE = 25
 
 CARD_RE = re.compile(
@@ -131,26 +135,57 @@ CLOSED_JOB_MARKERS = (
 )
 
 
+def _jittered_delay(base_delay: float) -> float:
+    """Return base_delay with ±25% uniform random jitter (0 stays 0 for tests)."""
+    if base_delay <= 0:
+        return 0.0
+    return base_delay * random.uniform(0.75, 1.25)
+
+
+def _compute_backoff_seconds(
+    attempt: int,
+    base_seconds: float,
+    retry_after: float | None = None,
+) -> float:
+    """Exponential backoff with random jitter, honoring Retry-After when larger."""
+    if base_seconds <= 0:
+        return 0.0
+    exp_delay = base_seconds * (2 ** attempt)
+    jitter = random.uniform(0.0, min(15.0, 5.0 * (attempt + 1)))
+    computed = exp_delay + jitter
+    if retry_after is not None:
+        return max(computed, retry_after)
+    return computed
+
+
 def fetch_linkedin(
     searches: list[dict[str, str]] | None = None,
     max_pages_per_search: int = DEFAULT_MAX_PAGES_PER_SEARCH,
     request_delay: float = DEFAULT_REQUEST_DELAY_SECONDS,
     http_getter: Callable[..., str | None] | None = None,
+    max_retries: int = DEFAULT_MAX_RETRIES,
+    backoff_base: float = DEFAULT_BACKOFF_BASE_SECONDS,
+    max_consecutive_failures: int = DEFAULT_MAX_CONSECUTIVE_FAILURES,
+    sleep_fn: Callable[[float], None] = time.sleep,
 ) -> list[Job]:
     """Fetch a limited set of public LinkedIn guest job-search result cards.
 
     Args:
         searches: Optional search override for tests/targeted runs.
         max_pages_per_search: Number of result pages to request per search.
-        request_delay: Delay between requests; set 0 in tests.
-        http_getter: Injectable getter. Defaults to shared get_text.
+        request_delay: Base delay between requests (jittered ±25%); set 0 in tests.
+        http_getter: Injectable getter for tests. Defaults to status-aware ephemeral Chrome fetch.
+        max_retries: Retries per failed page request on 429/5xx/network error.
+        backoff_base: Base seconds for exponential retry backoff.
+        max_consecutive_failures: Consecutive failed searches before tripping circuit breaker.
+        sleep_fn: Injectable sleep function for fast deterministic tests.
     """
     if max_pages_per_search < 1:
         raise ValueError("max_pages_per_search must be >= 1")
     if request_delay < 0:
         raise ValueError("request_delay must be >= 0")
 
-    getter = http_getter or get_text_ephemeral
+    effective_backoff_base = 0.0 if request_delay == 0 and backoff_base == DEFAULT_BACKOFF_BASE_SECONDS else backoff_base
     selected_searches = list(searches or LINKEDIN_SEARCHES)
     random.shuffle(selected_searches)
     header_variants = list(_CHROME_HEADERS_POOL)
@@ -158,6 +193,8 @@ def fetch_linkedin(
     jobs: list[Job] = []
     seen_urls: set[str] = set()
     pages_requested = 0
+    header_cursor = 0
+    consecutive_failures = 0
 
     for base_params in selected_searches:
         if len(jobs) >= TARGET_MAX_JOBS_PER_RUN:
@@ -170,14 +207,65 @@ def fetch_linkedin(
         for page_idx in range(max_pages_per_search):
             params = dict(base_params)
             params["start"] = str(page_idx * PAGE_SIZE)
-            req_headers = header_variants[pages_requested % len(header_variants)]
             pages_requested += 1
 
-            page_html = getter(SEARCH_URL, params=params, headers=req_headers)
-            if not page_html:
-                log.warning("LinkedIn: no response for %s — stopping to avoid rate-limit", _safe_params_for_log(params))
-                return jobs
+            page_html: str | None = None
+            for attempt in range(max_retries + 1):
+                req_headers = header_variants[header_cursor % len(header_variants)]
+                header_cursor += 1
 
+                if http_getter is not None:
+                    raw = http_getter(SEARCH_URL, params=params, headers=req_headers)
+                    result = HttpTextResult(
+                        text=raw if raw else None,
+                        status_code=200 if raw else 429,
+                    )
+                else:
+                    result = fetch_text_ephemeral(SEARCH_URL, params=params, headers=req_headers)
+
+                if result.text is not None:
+                    page_html = result.text
+                    break
+
+                can_retry = (
+                    attempt < max_retries
+                    and (result.status_code is None or result.status_code in _RETRYABLE_STATUS_CODES)
+                )
+                if not can_retry:
+                    break
+
+                wait_s = _compute_backoff_seconds(attempt, effective_backoff_base, result.retry_after)
+                log.warning(
+                    "LinkedIn: transient error (status=%s) for %s — retrying (%d/%d) after %.1fs",
+                    result.status_code or "network",
+                    _safe_params_for_log(params),
+                    attempt + 1,
+                    max_retries,
+                    wait_s,
+                )
+                if wait_s > 0:
+                    sleep_fn(wait_s)
+
+            if page_html is None:
+                consecutive_failures += 1
+                log.warning(
+                    "LinkedIn: search failed after %d retries for %s (consecutive failures: %d/%d)",
+                    max_retries,
+                    _safe_params_for_log(params),
+                    consecutive_failures,
+                    max_consecutive_failures,
+                )
+                if consecutive_failures >= max_consecutive_failures:
+                    log.warning(
+                        "LinkedIn: circuit breaker tripped after %d consecutive failed searches — stopping to avoid rate-limit.",
+                        consecutive_failures,
+                    )
+                    return jobs
+                if request_delay > 0:
+                    sleep_fn(_jittered_delay(request_delay))
+                break
+
+            consecutive_failures = 0
             parsed = parse_linkedin_html(page_html, search_params=params, max_age_seconds=DEFAULT_FRESHNESS_SECONDS)
             for job in parsed:
                 normalized_url = canonicalize_linkedin_url(job.url)
@@ -186,8 +274,10 @@ def fetch_linkedin(
                 seen_urls.add(normalized_url)
                 jobs.append(job)
 
-            if request_delay:
-                time.sleep(request_delay)
+            if request_delay > 0:
+                sleep_fn(_jittered_delay(request_delay))
+            if not parsed:
+                break
 
     log.info("LinkedIn: fetched %s jobs from %s page requests.", len(jobs), pages_requested)
     return jobs
