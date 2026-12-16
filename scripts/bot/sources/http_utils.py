@@ -17,7 +17,9 @@ _proxies = (
     else None
 )
 
-_session = requests.Session(impersonate="chrome124", proxies=_proxies)
+_CHROME_IMPERSONATE = "chrome124"
+
+_session = requests.Session(impersonate=_CHROME_IMPERSONATE, proxies=_proxies)
 
 
 def get_json(url: str, params: dict = None, headers: dict = None,
@@ -65,6 +67,32 @@ def get_text(url: str, params: dict = None, headers: dict = None,
         )
         resp.raise_for_status()
         return resp.text
+    except requests.errors.RequestsError as e:
+        log.warning(f"GET text {url} failed: {e}")
+        return None
+
+
+def get_text_ephemeral(
+    url: str,
+    params: dict = None,
+    headers: dict = None,
+    timeout: int = REQUEST_TIMEOUT,
+) -> str | None:
+    """Stateless GET using a fresh Chrome session and empty cookie jar per call."""
+    is_xhr = bool(headers and headers.get("Sec-Fetch-Mode") == "cors")
+    default_headers = False if is_xhr else None
+    try:
+        with requests.Session(impersonate=_CHROME_IMPERSONATE, proxies=_proxies) as session:
+            resp = session.get(
+                url,
+                params=params,
+                headers=headers,
+                timeout=timeout,
+                default_headers=default_headers,
+                discard_cookies=True,
+            )
+            resp.raise_for_status()
+            return resp.text
     except requests.errors.RequestsError as e:
         log.warning(f"GET text {url} failed: {e}")
         return None
