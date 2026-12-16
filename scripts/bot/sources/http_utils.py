@@ -17,16 +17,7 @@ _proxies = (
     else None
 )
 
-_session = requests.Session(impersonate="safari15_3", proxies=_proxies)
-_session.headers.update({
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/125.0.0.0 Safari/537.36"
-    ),
-    "Accept": "application/json, text/html, */*",
-    "Accept-Language": "en-US,en;q=0.9",
-})
+_session = requests.Session(impersonate="chrome124", proxies=_proxies)
 
 
 def get_json(url: str, params: dict = None, headers: dict = None,
@@ -62,8 +53,16 @@ def post_json(url: str, payload: dict = None, headers: dict = None,
 def get_text(url: str, params: dict = None, headers: dict = None,
              timeout: int = REQUEST_TIMEOUT) -> str | None:
     """GET request returning raw text, or None on error."""
+    is_xhr = bool(headers and headers.get("Sec-Fetch-Mode") == "cors")
+    default_headers = False if is_xhr else None
     try:
-        resp = _session.get(url, params=params, headers=headers, timeout=timeout)
+        resp = _session.get(
+            url,
+            params=params,
+            headers=headers,
+            timeout=timeout,
+            default_headers=default_headers,
+        )
         resp.raise_for_status()
         return resp.text
     except requests.errors.RequestsError as e:

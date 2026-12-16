@@ -34,7 +34,7 @@ BASE_URL = "https://www.linkedin.com"
 # f_TPR=r86400 => last 24 hours; sortBy=DD => newest first.
 # The wider window reduces the chance of missing jobs when the cron runs every
 # 6 hours. Deduplication in Postgres removes overlap.
-# A 15-second delay between requests avoids LinkedIn rate-limit (429) bans.
+# A 30-second delay between requests avoids LinkedIn rate-limit (429) bans.
 DEFAULT_FRESHNESS_SECONDS = int(os.getenv("LINKEDIN_FRESHNESS_SECONDS", "86400"))
 LINKEDIN_DEFAULT_PARAMS = {"f_TPR": f"r{DEFAULT_FRESHNESS_SECONDS}", "sortBy": "DD"}
 
@@ -84,7 +84,7 @@ LINKEDIN_SEARCHES: list[dict[str, str]] = [
 
 TARGET_MAX_JOBS_PER_RUN = int(os.getenv("LINKEDIN_MAX_JOBS_PER_RUN", "35"))
 
-DEFAULT_REQUEST_DELAY_SECONDS = float(os.getenv("LINKEDIN_REQUEST_DELAY", "15"))
+DEFAULT_REQUEST_DELAY_SECONDS = float(os.getenv("LINKEDIN_REQUEST_DELAY", "30"))
 DEFAULT_MAX_PAGES_PER_SEARCH = int(os.getenv("LINKEDIN_MAX_PAGES_PER_SEARCH", "1"))
 PAGE_SIZE = 25
 
@@ -363,12 +363,20 @@ def _safe_params_for_log(params: dict[str, str]) -> dict[str, str]:
 
 def _headers() -> dict[str, str]:
     return {
+        "sec-ch-ua": '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": '"macOS"',
         "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
             "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/125.0.0.0 Safari/537.36"
+            "Chrome/124.0.0.0 Safari/537.36"
         ),
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept": "*/*",
+        "Sec-Fetch-Site": "same-origin",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Dest": "empty",
+        "Referer": "https://www.linkedin.com/jobs/search/",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
         "Accept-Language": "en-US,en;q=0.9",
     }
 
