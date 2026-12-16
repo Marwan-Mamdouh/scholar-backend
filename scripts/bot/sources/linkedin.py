@@ -20,9 +20,9 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from models import Job
 
 try:  # final project layout
-    from sources.http_utils import get_text
+    from sources.http_utils import get_text_ephemeral
 except ModuleNotFoundError:  # local flat-file test layout
-    from http_utils import get_text
+    from http_utils import get_text_ephemeral
 
 log = logging.getLogger(__name__)
 
@@ -150,9 +150,11 @@ def fetch_linkedin(
     if request_delay < 0:
         raise ValueError("request_delay must be >= 0")
 
-    getter = http_getter or get_text
+    getter = http_getter or get_text_ephemeral
     selected_searches = list(searches or LINKEDIN_SEARCHES)
     random.shuffle(selected_searches)
+    header_variants = list(_CHROME_HEADERS_POOL)
+    random.shuffle(header_variants)
     jobs: list[Job] = []
     seen_urls: set[str] = set()
     pages_requested = 0
@@ -168,9 +170,10 @@ def fetch_linkedin(
         for page_idx in range(max_pages_per_search):
             params = dict(base_params)
             params["start"] = str(page_idx * PAGE_SIZE)
+            req_headers = header_variants[pages_requested % len(header_variants)]
             pages_requested += 1
 
-            page_html = getter(SEARCH_URL, params=params, headers=_headers())
+            page_html = getter(SEARCH_URL, params=params, headers=req_headers)
             if not page_html:
                 log.warning("LinkedIn: no response for %s — stopping to avoid rate-limit", _safe_params_for_log(params))
                 return jobs
@@ -361,24 +364,51 @@ def _safe_params_for_log(params: dict[str, str]) -> dict[str, str]:
     return {k: v for k, v in params.items() if k.lower() not in {"token", "key", "secret"}}
 
 
-def _headers() -> dict[str, str]:
-    return {
-        "sec-ch-ua": '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
-        "sec-ch-ua-mobile": "?0",
+_COMMON_CHROME_XHR_HEADERS = {
+    "sec-ch-ua": '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
+    "sec-ch-ua-mobile": "?0",
+    "Accept": "*/*",
+    "Sec-Fetch-Site": "same-origin",
+    "Sec-Fetch-Mode": "cors",
+    "Sec-Fetch-Dest": "empty",
+    "Referer": "https://www.linkedin.com/jobs/search/",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+_CHROME_HEADERS_POOL: tuple[dict[str, str], ...] = (
+    {
+        **_COMMON_CHROME_XHR_HEADERS,
         "sec-ch-ua-platform": '"macOS"',
         "User-Agent": (
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
             "AppleWebKit/537.36 (KHTML, like Gecko) "
             "Chrome/124.0.0.0 Safari/537.36"
         ),
-        "Accept": "*/*",
-        "Sec-Fetch-Site": "same-origin",
-        "Sec-Fetch-Mode": "cors",
-        "Sec-Fetch-Dest": "empty",
-        "Referer": "https://www.linkedin.com/jobs/search/",
-        "Accept-Encoding": "gzip, deflate, br, zstd",
-        "Accept-Language": "en-US,en;q=0.9",
-    }
+    },
+    {
+        **_COMMON_CHROME_XHR_HEADERS,
+        "sec-ch-ua-platform": '"Windows"',
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/124.0.0.0 Safari/537.36"
+        ),
+    },
+    {
+        **_COMMON_CHROME_XHR_HEADERS,
+        "sec-ch-ua-platform": '"Linux"',
+        "User-Agent": (
+            "Mozilla/5.0 (X11; Linux x86_64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/124.0.0.0 Safari/537.36"
+        ),
+    },
+)
+
+
+def _headers() -> dict[str, str]:
+    return dict(_CHROME_HEADERS_POOL[0])
 
 
 def _clean(text: object) -> str:
