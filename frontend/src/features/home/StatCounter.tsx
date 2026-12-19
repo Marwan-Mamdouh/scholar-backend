@@ -14,11 +14,11 @@ export default function StatCounter({
   const display = useCountUp(value);
 
   return (
-    <div className="flex flex-col items-center gap-2.5 w-30 lg:w-33.25">
-      <span className="font-[kanit] font-bold tracking-[0.05em] capitalize text-#FFFFFF text-[32px] leading-7.5 lg:text-[40px]">
+    <div className="flex w-full min-w-0 flex-col items-center gap-1.5">
+      <span className="font-[kanit] font-bold tracking-[0.05em] capitalize text-white text-[28px] sm:text-[32px] lg:text-[40px] leading-tight whitespace-nowrap">
         {display}
       </span>
-      <span className="font-[kanit] font-medium tracking-[0.05em] capitalize text-neutral-100 text-[20px] leading-7.5 lg:text-[24px]">
+      <span className="font-[kanit] font-medium tracking-[0.05em] capitalize text-neutral-100 text-[13px] sm:text-[20px] leading-snug text-center">
         {label}
       </span>
     </div>

@@ -1,5 +1,14 @@
 import { Prisma } from "@prisma/client";
 import { db } from "../../db/db_config.js";
+import asyncHandler from "../../lib/async.handler.js";
+import {
+    formatPublicationFilterError,
+    getPublicationFacetsWithCache,
+    invalidatePublicationFacetsCache,
+    publicationFilterSchema,
+    publicationFilterWhere,
+    publicationMetricOrder,
+} from "./publicationFilters.js";
 
 const ALLOWED_SORT_FIELDS = [
     "id",
@@ -12,6 +21,20 @@ const ALLOWED_SORT_FIELDS = [
 
 type SortField = (typeof ALLOWED_SORT_FIELDS)[number];
 
+const publicationInclude = {
+    subCategory: { include: { domain: true } },
+    yearlyMetrics: { orderBy: publicationMetricOrder },
+    pricings: { orderBy: { pricingYear: "desc" } },
+    editorialStats: true,
+} satisfies Prisma.AcademicPublicationInclude;
+
+
+export const getPublicationFiltersController = asyncHandler(async (_req, res) => {
+    const { data, cache, maxAgeSeconds } = await getPublicationFacetsWithCache();
+    res.set("X-Cache", cache);
+    res.set("Cache-Control", `public, max-age=${maxAgeSeconds}`);
+    res.json({ success: true, data });
+});
 
 export const getPublicationsController = async (req, res) => {
     try {
@@ -35,7 +58,16 @@ export const getPublicationsController = async (req, res) => {
 
         const searchTerm = String(search).trim();
 
-        const where = {
+        const filters = publicationFilterSchema.safeParse(req.query);
+        if (!filters.success) {
+            return res.status(400).json({
+                success: false,
+                message: formatPublicationFilterError(filters.error),
+            });
+        }
+
+        const where: Prisma.AcademicPublicationWhereInput = {
+            ...(await publicationFilterWhere(filters.data)),
             ...(searchTerm && {
                 OR: [
                     {
@@ -115,9 +147,7 @@ export const getPublicationsController = async (req, res) => {
                 orderBy: {
                     [sortField]: order,
                 },
-                include: {
-                    subCategory: true,
-                },
+                include: publicationInclude,
             }),
 
             db.academicPublication.count({
@@ -159,9 +189,7 @@ export const getPublicationByIdController = async (req, res) => {
 
         const publication = await db.academicPublication.findUnique({
             where: { id: publicationId },
-            include: {
-                subCategory: true,
-            },
+            include: publicationInclude,
         });
 
         if (!publication) {
@@ -215,45 +243,48 @@ export const createPublicationController = async (req, res) => {
             });
         }
 
-        const parsedSubCategoryId = parseInt(String(subCategoryId), 10);
-        if (isNaN(parsedSubCategoryId)) {
+        if (!URL || typeof URL !== "string" || !URL.trim()) {
             return res.status(400).json({
                 success: false,
-                message: "Valid subCategoryId is required",
+                message: "Publication URL is required",
             });
         }
 
-        if (!publisher || !publicationType || !openAccessType || !workflow) {
-            return res.status(400).json({
-                success: false,
-                message: "publisher, publicationType, openAccessType, and workflow are required fields",
-            });
-        }
+        let parsedSubCategoryId: number | null = null;
+        if (subCategoryId !== undefined && subCategoryId !== null && subCategoryId !== "") {
+            parsedSubCategoryId = parseInt(String(subCategoryId), 10);
+            if (isNaN(parsedSubCategoryId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "subCategoryId must be a valid integer when provided",
+                });
+            }
 
-        const subCategoryExists = await db.publicationSubCategory.findUnique({
-            where: { id: parsedSubCategoryId },
-        });
-
-        if (!subCategoryExists) {
-            return res.status(404).json({
-                success: false,
-                message: "Associated publication sub-category not found",
+            const subCategoryExists = await db.publicationSubCategory.findUnique({
+                where: { id: parsedSubCategoryId },
             });
+
+            if (!subCategoryExists) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Associated publication sub-category not found",
+                });
+            }
         }
 
         const newPublication = await db.academicPublication.create({
             data: {
                 subCategoryId: parsedSubCategoryId,
                 title: title.trim(),
-                publisher,
-                publicationType,
-                openAccessType,
-                workflow,
+                publisher: publisher ?? null,
+                publicationType: publicationType ?? null,
+                openAccessType: openAccessType ?? null,
+                workflow: workflow ?? null,
                 acronym: acronym ? String(acronym).trim() : null,
                 issn: issn ? String(issn).trim() : null,
                 eissn: eissn ? String(eissn).trim() : null,
                 issnCdrom: issnCdrom ? String(issnCdrom).trim() : null,
-                URL: URL ? String(URL).trim() : null,
+                URL: String(URL).trim(),
                 yearLunched: yearLunched ? parseInt(String(yearLunched), 10) : null,
                 specificFocusScope: specificFocusScope ? String(specificFocusScope).trim() : null,
                 licenseType: licenseType ?? null,
@@ -265,6 +296,8 @@ export const createPublicationController = async (req, res) => {
                 subCategory: true,
             },
         });
+
+        invalidatePublicationFacetsCache();
 
         return res.status(201).json({
             success: true,
@@ -404,6 +437,8 @@ export const updatePublicationController = async (req, res) => {
             },
         });
 
+        invalidatePublicationFacetsCache();
+
         return res.status(200).json({
             success: true,
             data: updatedPublication,
@@ -463,6 +498,8 @@ export const deletePublicationController = async (req, res) => {
         await db.academicPublication.delete({
             where: { id: publicationId },
         });
+
+        invalidatePublicationFacetsCache();
 
         return res.status(200).json({
             success: true,
