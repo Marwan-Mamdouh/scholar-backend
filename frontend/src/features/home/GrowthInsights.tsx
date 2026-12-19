@@ -1,10 +1,6 @@
 import LightingGlow from "@/src/components/ui/LightingGlow/LightingGlow";
 import StatCounter from "./StatCounter";
-
-interface StatItem {
-  value: string | null;
-  label: string;
-}
+import type { StatItem } from "./homeStats";
 
 interface GrowthInsightsProps {
   stats: StatItem[];
@@ -34,7 +30,7 @@ const GrowthInsights = ({ stats }: GrowthInsightsProps) => {
         </div>
 
         {/* Stats */}
-        <div className="flex flex-wrap items-center justify-around sm:justify-center gap-6 sm:gap-10 w-full lg:w-auto">
+        <div className="grid w-full min-w-0 flex-1 grid-cols-3 items-start gap-3 sm:gap-8">
           {stats.map((stat, index) => (
             <StatCounter
               key={`${index}-${stat.label}`}
