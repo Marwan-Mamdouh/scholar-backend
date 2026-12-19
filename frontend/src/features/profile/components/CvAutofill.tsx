@@ -86,7 +86,7 @@ export default function CvAutofill({
               Autofill from a CV
             </h3>
             <p className="text-sm text-neutral-200">
-              Upload a PDF or DOCX up to 5 MB. Google Gemini uses the CV text and embedded PDF links to fill in your profile.
+              Upload a PDF or DOCX up to 5 MB.
             </p>
           </div>
         </div>
