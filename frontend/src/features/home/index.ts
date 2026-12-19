@@ -1,3 +1,4 @@
+export { default as HomePage } from "./HomePage";
 export { default as HeroSection } from "./Hero";
 export { default as GrowthInsights } from "./GrowthInsights";
 export { default as StateCounter } from "./StatCounter";
