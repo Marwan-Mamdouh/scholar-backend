@@ -18,6 +18,15 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_parse_pdf_happy_path():
     service = CVService(parser=MockCVParser())
     result = service.parse_cv("cv.pdf", make_pdf_bytes())
+    assert set(result) == {
+        "personal_information",
+        "education",
+        "work_experience",
+        "internships",
+        "research_experience",
+        "skills",
+        "online_profiles",
+    }
     assert result["personal_information"]["full_name"] == "Example Candidate"
     assert result["education"][0]["institution"] == "Zagazig University"
     assert [s["name"] for s in result["skills"]].count("Python") == 1
@@ -51,7 +60,7 @@ def test_pdf_passes_embedded_web_links_to_parser():
 def test_parse_docx_happy_path():
     service = CVService(parser=MockCVParser())
     result = service.parse_cv("cv.docx", make_docx_bytes())
-    assert result["work_experience"][0]["currently_working"] is True
+    assert result["work_experience"][0]["position"] == "Machine Learning Engineer"
 
 
 def test_profile_links_are_grouped_by_normalized_hostname():
