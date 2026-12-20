@@ -4,8 +4,6 @@ from typing import Any
 
 from app.schemas.cv import CVProfile
 
-# Keep the payload small: strip long free-text descriptions from the wire
-# schema; the model can leave those fields null rather than guessing.
 _JSON_SCHEMA_CACHE: dict[str, Any] | None = None
 
 

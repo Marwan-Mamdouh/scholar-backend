@@ -1,9 +1,11 @@
 import type {
   LicenseType,
   PublicationAccessType,
-  PublicationFilterState,
+  PublicationFilters,
+  PublicationSortField,
   Publisher,
-  Quartile,
+  SubBucket,
+  Workflow,
 } from "./publication.type";
 
 export const ACCESS_TYPE_LABELS: Record<PublicationAccessType, string> = {
@@ -29,6 +31,8 @@ export const PUBLISHER_LABELS: Record<Publisher, string> = {
   IEEE: "IEEE",
   APS: "APS",
   RoyalSociety: "Royal Society",
+  Frontiers: "Frontiers",
+  Frontrier: "Frontiers",
   ACS: "ACS",
   ACM: "ACM",
   TaylorAFrancis: "Taylor & Francis",
@@ -39,27 +43,39 @@ export const PUBLISHER_LABELS: Record<Publisher, string> = {
   MDPI: "MDPI",
 };
 
-export const ACCESS_TYPE_OPTIONS = Object.keys(
-  ACCESS_TYPE_LABELS,
-) as PublicationAccessType[];
+export const WORKFLOW_LABELS: Record<Workflow, string> = {
+  standard: "Standard",
+  non_standard: "Non-standard",
+};
 
-export const LICENSE_OPTIONS = Object.keys(LICENSE_LABELS) as LicenseType[];
+export const SUB_BUCKET_LABELS: Record<SubBucket, string> = {
+  CoreHybridProprietaryEnglish: "Core Hybrid Proprietary English",
+  CoreHybridSocietyEnglish: "Core Hybrid Society English",
+  CoreGold: "Core Gold",
+  CellPressGold: "Cell Press Gold",
+  CellPressHybridProprietary: "Cell Press Hybrid Proprietary",
+  CellPressHybridSociety: "Cell Press Hybrid Society",
+  CoreHybridLocalLanguage: "Core Hybrid Local Language",
+  TLSubscription: "TL Subscription",
+  TheLancetGold: "The Lancet Gold",
+};
 
-export const QUARTILE_OPTIONS: Quartile[] = ["Q1", "Q2", "Q3", "Q4"];
+export const PUBLICATION_SORT_OPTIONS: {
+  value: PublicationSortField;
+  label: string;
+}[] = [
+  { value: "id", label: "Default (ID)" },
+  { value: "title", label: "Title" },
+  { value: "acronym", label: "Acronym" },
+  { value: "yearLunched", label: "Launch year" },
+  { value: "createdAt", label: "Date added" },
+  { value: "updatedAt", label: "Last updated" },
+];
 
-export const CURRENCY_OPTIONS = ["USD", "EUR", "GBP"];
-
-export const EMPTY_FILTERS: PublicationFilterState = {
-  search: "",
+export const EMPTY_FILTERS: PublicationFilters = {
   categoryIds: [],
-  publishingModel: [],
-  licensing: [],
+  publicationTypes: [],
+  accessModels: [],
+  publishers: [],
   quartiles: [],
-  impactFactor: {},
-  sjr: {},
-  citeScore: {},
-  currency: "USD",
-  maxCost: undefined,
-  firstDecisionWeeks: {},
-  submissionToAcceptanceWeeks: {},
 };

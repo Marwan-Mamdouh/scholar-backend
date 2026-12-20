@@ -12,8 +12,8 @@ model PublicationYearlyMetric {
   eigenfactor               Decimal?            @db.Decimal(10, 6)
   articleInfluenceScore     Decimal?            @db.Decimal(10, 4)
   citescore                 Decimal?            @db.Decimal(10, 4)
-  totalCitations            Int
-  articleDownloads          Int
+  totalCitations            Int?
+  articleDownloads          Int?
   createdAt                 DateTime            @default(now())
   updatedAt                 DateTime            @updatedAt
 

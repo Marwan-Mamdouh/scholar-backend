@@ -1,5 +1,6 @@
 """AI provider abstraction for CV parsing."""
 
+import asyncio
 import json
 import logging
 import re
@@ -83,6 +84,9 @@ class GeminiCVParser:
         config_kwargs: dict[str, Any] = {
             "temperature": 0,
             "system_instruction": system_instruction,
+            "thinking_config": types.ThinkingConfig(
+                thinking_level=types.ThinkingLevel.MEDIUM,
+            ),
         }
         if use_structured:
             config_kwargs.update(
@@ -109,7 +113,8 @@ class GeminiCVParser:
         use_structured = True
         last_error: Exception | None = None
         raw = ""
-        for attempt in range(max(1, settings.ai_max_retries)):
+        max_attempts = max(1, settings.ai_max_retries)
+        for attempt in range(max_attempts):
             try:
                 raw = await self._complete(messages, use_structured)
                 data = extract_json(raw)
@@ -122,15 +127,33 @@ class GeminiCVParser:
                 )
                 last_error = exc
             except Exception as exc:
+                code = getattr(exc, "code", None)
+                status = getattr(exc, "status", None)
+                retryable = (
+                    isinstance(exc, (TimeoutError, ConnectionError))
+                    or code in {408, 429, 500, 502, 503, 504}
+                    or status in {
+                        "RESOURCE_EXHAUSTED", "UNAVAILABLE",
+                        "DEADLINE_EXCEEDED", "INTERNAL", "ABORTED",
+                    }
+                )
+                logger.warning(
+                    "AI request attempt %d/%d failed: %s: %.200s",
+                    attempt + 1, max_attempts, type(exc).__name__, str(exc),
+                )
                 # Retry without structured output if Gemini rejects its schema.
                 if use_structured and any(
                     term in str(exc)
                     for term in ("response_schema", "response_mime_type")
                 ):
                     use_structured = False
+                    last_error = exc
                     continue
                 last_error = exc
-                break
+                if not retryable:
+                    break
+            if attempt < max_attempts - 1:
+                await asyncio.sleep(min(1.5 * (attempt + 1), 3))
 
         raise AIParsingError(f"AI request failed: {last_error}")
 

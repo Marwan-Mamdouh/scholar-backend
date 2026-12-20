@@ -20,9 +20,9 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from models import Job
 
 try:  # final project layout
-    from sources.http_utils import get_text
+    from sources.http_utils import HttpTextResult, fetch_text_ephemeral
 except ModuleNotFoundError:  # local flat-file test layout
-    from http_utils import get_text
+    from http_utils import HttpTextResult, fetch_text_ephemeral
 
 log = logging.getLogger(__name__)
 
@@ -34,7 +34,7 @@ BASE_URL = "https://www.linkedin.com"
 # f_TPR=r86400 => last 24 hours; sortBy=DD => newest first.
 # The wider window reduces the chance of missing jobs when the cron runs every
 # 6 hours. Deduplication in Postgres removes overlap.
-# A 15-second delay between requests avoids LinkedIn rate-limit (429) bans.
+# A 30-second delay between requests avoids LinkedIn rate-limit (429) bans.
 DEFAULT_FRESHNESS_SECONDS = int(os.getenv("LINKEDIN_FRESHNESS_SECONDS", "86400"))
 LINKEDIN_DEFAULT_PARAMS = {"f_TPR": f"r{DEFAULT_FRESHNESS_SECONDS}", "sortBy": "DD"}
 
@@ -45,37 +45,51 @@ def _fresh_params(**params: str) -> dict[str, str]:
     return merged
 
 
-LINKEDIN_SEARCHES: list[dict[str, str]] = [
-    # Egypt — core community topics
-    _fresh_params(keywords="software developer", location="Egypt"),
-    _fresh_params(keywords="backend developer", location="Egypt"),
-    _fresh_params(keywords="frontend developer", location="Egypt"),
-    _fresh_params(keywords="mobile developer", location="Egypt"),
-    _fresh_params(keywords="data analyst", location="Egypt"),
-    _fresh_params(keywords="digital marketing", location="Egypt"),
-    _fresh_params(keywords="graphic designer", location="Egypt"),
-    _fresh_params(keywords="business analyst", location="Egypt"),
-    _fresh_params(keywords="application support", location="Egypt"),
-    _fresh_params(keywords="odoo developer", location="Egypt"),
-    _fresh_params(keywords="QA engineer", location="Egypt"),
-    _fresh_params(keywords="devops engineer", location="Egypt"),
-    _fresh_params(keywords="product manager", location="Egypt"),
-    # Saudi — smaller coverage
-    _fresh_params(keywords="software developer", location="Saudi Arabia"),
-    _fresh_params(keywords="data analyst", location="Saudi Arabia"),
-    _fresh_params(keywords="digital marketing", location="Saudi Arabia"),
-    _fresh_params(keywords="business analyst", location="Saudi Arabia"),
-    _fresh_params(keywords="application support", location="Saudi Arabia"),
-    _fresh_params(keywords="SAP developer", location="Saudi Arabia"),
-    # Remote — limited, global
-    _fresh_params(keywords="software developer", f_WT="2"),
-    _fresh_params(keywords="data analyst", f_WT="2"),
-    _fresh_params(keywords="digital marketing", f_WT="2"),
-    _fresh_params(keywords="ui ux designer", f_WT="2"),
+TARGET_COMPANIES = [
+    "Siemens", "Capgemini", "Cisco", "Siemens Energy", "STMicroelectronics",
+    "MediaTek", "Brightskies", "HCLTech", "Nawy", "Analog Devices",
+    "InfiniLink", "Valeo", "Siemens Gamesa", "ISS INTERNATIONAL SpA",
+    "Siemens Digital Industries Software", "Mixel-Egypt", "Si vision",
+    "GlobalFoundries", "Si-Bits",
 ]
 
-DEFAULT_REQUEST_DELAY_SECONDS = float(os.getenv("LINKEDIN_REQUEST_DELAY", "15"))
+TARGET_LOCATIONS = [
+    "Egypt",
+    "Saudi Arabia",
+    "United Arab Emirates",
+    "United States",
+]
+
+LINKEDIN_SEARCHES: list[dict[str, str]] = [
+    _fresh_params(keywords=company, location=loc)
+    for company in TARGET_COMPANIES
+    for loc in TARGET_LOCATIONS
+] + [
+    _fresh_params(keywords=role, location=loc)
+    for role in [
+        "software developer",
+        "software engineer",
+        "frontend developer",
+        "backend developer",
+        "embedded systems",
+        "data analyst",
+        "QA engineer",
+        "devops engineer",
+    ]
+    for loc in TARGET_LOCATIONS
+] + [
+    _fresh_params(keywords="software developer", f_WT="2"),
+    _fresh_params(keywords="data analyst", f_WT="2"),
+]
+
+TARGET_MAX_JOBS_PER_RUN = int(os.getenv("LINKEDIN_MAX_JOBS_PER_RUN", "35"))
+
+DEFAULT_REQUEST_DELAY_SECONDS = float(os.getenv("LINKEDIN_REQUEST_DELAY", "30"))
 DEFAULT_MAX_PAGES_PER_SEARCH = int(os.getenv("LINKEDIN_MAX_PAGES_PER_SEARCH", "1"))
+DEFAULT_MAX_RETRIES = int(os.getenv("LINKEDIN_MAX_RETRIES", "2"))
+DEFAULT_BACKOFF_BASE_SECONDS = float(os.getenv("LINKEDIN_BACKOFF_BASE", "25"))
+DEFAULT_MAX_CONSECUTIVE_FAILURES = int(os.getenv("LINKEDIN_MAX_CONSECUTIVE_FAILURES", "3"))
+_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 PAGE_SIZE = 25
 
 CARD_RE = re.compile(
@@ -121,43 +135,137 @@ CLOSED_JOB_MARKERS = (
 )
 
 
+def _jittered_delay(base_delay: float) -> float:
+    """Return base_delay with ±25% uniform random jitter (0 stays 0 for tests)."""
+    if base_delay <= 0:
+        return 0.0
+    return base_delay * random.uniform(0.75, 1.25)
+
+
+def _compute_backoff_seconds(
+    attempt: int,
+    base_seconds: float,
+    retry_after: float | None = None,
+) -> float:
+    """Exponential backoff with random jitter, honoring Retry-After when larger."""
+    if base_seconds <= 0:
+        return 0.0
+    exp_delay = base_seconds * (2 ** attempt)
+    jitter = random.uniform(0.0, min(15.0, 5.0 * (attempt + 1)))
+    computed = exp_delay + jitter
+    if retry_after is not None:
+        return max(computed, retry_after)
+    return computed
+
+
 def fetch_linkedin(
     searches: list[dict[str, str]] | None = None,
     max_pages_per_search: int = DEFAULT_MAX_PAGES_PER_SEARCH,
     request_delay: float = DEFAULT_REQUEST_DELAY_SECONDS,
     http_getter: Callable[..., str | None] | None = None,
+    max_retries: int = DEFAULT_MAX_RETRIES,
+    backoff_base: float = DEFAULT_BACKOFF_BASE_SECONDS,
+    max_consecutive_failures: int = DEFAULT_MAX_CONSECUTIVE_FAILURES,
+    sleep_fn: Callable[[float], None] = time.sleep,
 ) -> list[Job]:
     """Fetch a limited set of public LinkedIn guest job-search result cards.
 
     Args:
         searches: Optional search override for tests/targeted runs.
         max_pages_per_search: Number of result pages to request per search.
-        request_delay: Delay between requests; set 0 in tests.
-        http_getter: Injectable getter. Defaults to shared get_text.
+        request_delay: Base delay between requests (jittered ±25%); set 0 in tests.
+        http_getter: Injectable getter for tests. Defaults to status-aware ephemeral Chrome fetch.
+        max_retries: Retries per failed page request on 429/5xx/network error.
+        backoff_base: Base seconds for exponential retry backoff.
+        max_consecutive_failures: Consecutive failed searches before tripping circuit breaker.
+        sleep_fn: Injectable sleep function for fast deterministic tests.
     """
     if max_pages_per_search < 1:
         raise ValueError("max_pages_per_search must be >= 1")
     if request_delay < 0:
         raise ValueError("request_delay must be >= 0")
 
-    getter = http_getter or get_text
+    effective_backoff_base = 0.0 if request_delay == 0 and backoff_base == DEFAULT_BACKOFF_BASE_SECONDS else backoff_base
     selected_searches = list(searches or LINKEDIN_SEARCHES)
     random.shuffle(selected_searches)
+    header_variants = list(_CHROME_HEADERS_POOL)
+    random.shuffle(header_variants)
     jobs: list[Job] = []
     seen_urls: set[str] = set()
     pages_requested = 0
+    header_cursor = 0
+    consecutive_failures = 0
 
     for base_params in selected_searches:
+        if len(jobs) >= TARGET_MAX_JOBS_PER_RUN:
+            log.info(
+                "Reached target job limit (%d), stopping further LinkedIn searches.",
+                TARGET_MAX_JOBS_PER_RUN,
+            )
+            break
+
         for page_idx in range(max_pages_per_search):
             params = dict(base_params)
             params["start"] = str(page_idx * PAGE_SIZE)
             pages_requested += 1
 
-            page_html = getter(SEARCH_URL, params=params, headers=_headers())
-            if not page_html:
-                log.warning("LinkedIn: no response for %s — stopping to avoid rate-limit", _safe_params_for_log(params))
-                return jobs
+            page_html: str | None = None
+            for attempt in range(max_retries + 1):
+                req_headers = header_variants[header_cursor % len(header_variants)]
+                header_cursor += 1
 
+                if http_getter is not None:
+                    raw = http_getter(SEARCH_URL, params=params, headers=req_headers)
+                    result = HttpTextResult(
+                        text=raw if raw else None,
+                        status_code=200 if raw else 429,
+                    )
+                else:
+                    result = fetch_text_ephemeral(SEARCH_URL, params=params, headers=req_headers)
+
+                if result.text is not None:
+                    page_html = result.text
+                    break
+
+                can_retry = (
+                    attempt < max_retries
+                    and (result.status_code is None or result.status_code in _RETRYABLE_STATUS_CODES)
+                )
+                if not can_retry:
+                    break
+
+                wait_s = _compute_backoff_seconds(attempt, effective_backoff_base, result.retry_after)
+                log.warning(
+                    "LinkedIn: transient error (status=%s) for %s — retrying (%d/%d) after %.1fs",
+                    result.status_code or "network",
+                    _safe_params_for_log(params),
+                    attempt + 1,
+                    max_retries,
+                    wait_s,
+                )
+                if wait_s > 0:
+                    sleep_fn(wait_s)
+
+            if page_html is None:
+                consecutive_failures += 1
+                log.warning(
+                    "LinkedIn: search failed after %d retries for %s (consecutive failures: %d/%d)",
+                    max_retries,
+                    _safe_params_for_log(params),
+                    consecutive_failures,
+                    max_consecutive_failures,
+                )
+                if consecutive_failures >= max_consecutive_failures:
+                    log.warning(
+                        "LinkedIn: circuit breaker tripped after %d consecutive failed searches — stopping to avoid rate-limit.",
+                        consecutive_failures,
+                    )
+                    return jobs
+                if request_delay > 0:
+                    sleep_fn(_jittered_delay(request_delay))
+                break
+
+            consecutive_failures = 0
             parsed = parse_linkedin_html(page_html, search_params=params, max_age_seconds=DEFAULT_FRESHNESS_SECONDS)
             for job in parsed:
                 normalized_url = canonicalize_linkedin_url(job.url)
@@ -166,8 +274,10 @@ def fetch_linkedin(
                 seen_urls.add(normalized_url)
                 jobs.append(job)
 
-            if request_delay:
-                time.sleep(request_delay)
+            if request_delay > 0:
+                sleep_fn(_jittered_delay(request_delay))
+            if not parsed:
+                break
 
     log.info("LinkedIn: fetched %s jobs from %s page requests.", len(jobs), pages_requested)
     return jobs
@@ -344,16 +454,51 @@ def _safe_params_for_log(params: dict[str, str]) -> dict[str, str]:
     return {k: v for k, v in params.items() if k.lower() not in {"token", "key", "secret"}}
 
 
-def _headers() -> dict[str, str]:
-    return {
+_COMMON_CHROME_XHR_HEADERS = {
+    "sec-ch-ua": '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
+    "sec-ch-ua-mobile": "?0",
+    "Accept": "*/*",
+    "Sec-Fetch-Site": "same-origin",
+    "Sec-Fetch-Mode": "cors",
+    "Sec-Fetch-Dest": "empty",
+    "Referer": "https://www.linkedin.com/jobs/search/",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+_CHROME_HEADERS_POOL: tuple[dict[str, str], ...] = (
+    {
+        **_COMMON_CHROME_XHR_HEADERS,
+        "sec-ch-ua-platform": '"macOS"',
+        "User-Agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/124.0.0.0 Safari/537.36"
+        ),
+    },
+    {
+        **_COMMON_CHROME_XHR_HEADERS,
+        "sec-ch-ua-platform": '"Windows"',
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
             "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/125.0.0.0 Safari/537.36"
+            "Chrome/124.0.0.0 Safari/537.36"
         ),
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9",
-    }
+    },
+    {
+        **_COMMON_CHROME_XHR_HEADERS,
+        "sec-ch-ua-platform": '"Linux"',
+        "User-Agent": (
+            "Mozilla/5.0 (X11; Linux x86_64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/124.0.0.0 Safari/537.36"
+        ),
+    },
+)
+
+
+def _headers() -> dict[str, str]:
+    return dict(_CHROME_HEADERS_POOL[0])
 
 
 def _clean(text: object) -> str:

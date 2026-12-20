@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const { fetchResearcher, fetchScholarProfile } = vi.hoisted(() => ({
+const { fetchResearcher, fetchScholarProfile, isNotFoundError } = vi.hoisted(() => ({
   fetchResearcher: vi.fn(),
   fetchScholarProfile: vi.fn(),
+  isNotFoundError: vi.fn((cause: unknown) => cause instanceof ApiError && cause.status === 404),
 }));
-vi.mock("../researcher.api", () => ({ fetchResearcher, fetchScholarProfile }));
+vi.mock("../researcher.api", () => ({ fetchResearcher, fetchScholarProfile, isNotFoundError }));
 
+import { ApiError } from "@/src/lib/api-client";
 import ResearcherProfile from "./ResearcherProfile";
 import { FIELD_COLORS, OTHER_COLOR } from "./FieldsDonut";
 import {
@@ -81,6 +83,66 @@ describe("ResearcherProfile header", () => {
     expect(screen.queryByText("Materials Science")).toBeNull();
   });
 
+  it("renders UniversityStaff metadata, external links, DB citations and local papers when Semantic Scholar has no match", async () => {
+    const staffRecord = makeResearcher({
+      id: 77,
+      name: "Amal Esawi",
+      firstName: "Amal",
+      lastName: "Esawi",
+      title: "Professor",
+      institutionName: "AUC",
+      department: "Department of Mechanical Engineering",
+      mainTopic: "Nanocomposites",
+      subtopics: ["Nanocomposites", "Membranes"],
+      researchInterests: ["Nanocomposites", "Membranes"],
+      citations: 5923,
+      bio: "Professor of Mechanical Engineering at AUC.",
+      googleScholarLink: "https://scholar.google.com/citations?hl=en&user=eI8pZj8AAAAJ",
+      orcidLink: "https://orcid.org/0000-0001-2345-6789",
+      scopusLink: "https://www.scopus.com/authid/detail.uri?authorId=999",
+      papersCount: 1,
+      researchPapers: [
+        {
+          id: 501,
+          title: "Carbon Nanotube Reinforced Composites",
+          publicationYear: 2024,
+          journalTitle: "Materials Today",
+          doi: "10.1000/test",
+        },
+      ],
+    });
+
+    renderProfile(null, staffRecord);
+
+    expect(screen.getByText("Professor · Department of Mechanical Engineering")).toBeInTheDocument();
+    expect(screen.getByText("Professor of Mechanical Engineering at AUC.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Google Scholar/ })).toHaveAttribute(
+      "href",
+      "https://scholar.google.com/citations?hl=en&user=eI8pZj8AAAAJ",
+    );
+    expect(screen.getByRole("link", { name: "ORCID" })).toHaveAttribute(
+      "href",
+      "https://orcid.org/0000-0001-2345-6789",
+    );
+    expect(screen.getByRole("link", { name: "Scopus" })).toHaveAttribute(
+      "href",
+      "https://www.scopus.com/authid/detail.uri?authorId=999",
+    );
+
+    const linkGroup = screen.getByRole("navigation", { name: "Academic profiles" });
+    const groupedLinks = within(linkGroup).getAllByRole("link");
+    expect(groupedLinks.map((link) => link.textContent)).toEqual([
+      "Google Scholar",
+      "Semantic Scholar",
+      "ORCID",
+      "Scopus",
+    ]);
+    expect(groupedLinks.every((link) => link.querySelector("svg") !== null)).toBe(true);
+
+    expect(await screen.findByText("5,923")).toBeInTheDocument();
+    expect(await screen.findByText("Carbon Nanotube Reinforced Composites")).toBeInTheDocument();
+  });
+
   it("falls back to the Semantic Scholar primary field when the DB has none", async () => {
     renderProfile(makeScholarProfile(), makeResearcher({ mainTopic: null, subtopics: null }));
     expect(await screen.findByText("Materials Science")).toBeInTheDocument();
@@ -96,13 +158,40 @@ describe("ResearcherProfile header", () => {
     expect(fetchResearcher).toHaveBeenCalledWith(2, expect.any(AbortSignal));
   });
 
-  it("shows an error when the researcher can't be loaded", async () => {
-    fetchResearcher.mockRejectedValue(new Error("Researcher not found"));
+  it("shows a not-found state on 404 without flashing while loading", async () => {
+    let rejectRequest!: (err: Error) => void;
+    fetchResearcher.mockReturnValueOnce(
+      new Promise((_, reject) => {
+        rejectRequest = reject;
+      }),
+    );
     render(<ResearcherProfile id={999} onBack={() => {}} />);
 
-    expect(await screen.findByText("Researcher unavailable")).toBeInTheDocument();
-    expect(screen.getByText("Researcher not found")).toBeInTheDocument();
+    expect(screen.getByText("Loading researcher…")).toBeInTheDocument();
+    expect(screen.queryByText("Researcher not found")).toBeNull();
+
+    rejectRequest(new ApiError(404, "Researcher not found"));
+
+    expect(await screen.findByText("Researcher not found")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
     expect(fetchScholarProfile).not.toHaveBeenCalled();
+  });
+
+  it("shows a retryable error when the researcher fails to load (non-404)", async () => {
+    const user = userEvent.setup();
+    fetchResearcher
+      .mockRejectedValueOnce(new ApiError(500, "Internal server error"))
+      .mockResolvedValueOnce(RESEARCHERS[1]);
+    fetchScholarProfile.mockResolvedValue(makeScholarProfile());
+
+    render(<ResearcherProfile id={2} onBack={() => {}} />);
+
+    expect(await screen.findByText("Researcher unavailable")).toBeInTheDocument();
+    expect(screen.getByText("Internal server error")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Sarah El-Ghandour" })).toBeInTheDocument();
+    expect(fetchResearcher).toHaveBeenCalledTimes(2);
   });
 
   it("calls onBack from the Back to list control", async () => {

@@ -11,51 +11,51 @@ from app.schemas.cv import CVProfile  # noqa: E402
 SAMPLE_PROFILE = {
     "personal_information": {
         "full_name": "Example Candidate",
-        "emails": ["candidate@example.com"],
-        "phone_numbers": [],
         "location": {"city": None, "state": None, "country": "Egypt"},
     },
-    "summary": "ML engineer with FPGA experience.",
     "education": [
         {
-            "id": "edu_001",
             "institution": "Zagazig University",
             "faculty": "Faculty of Engineering",
             "department": "Electronics and Communications Engineering",
-            "degree": "Bachelor of Science",
-            "field_of_study": "Electronics and Communications Engineering",
-            "start_date": None,
-            "end_date": "2025-07",
             "graduation_year": 2025,
-            "gpa": 3.81,
-            "gpa_scale": 4.0,
-            "class_rank": "2nd",
-            "honors": [],
-            "description": None,
         }
     ],
     "work_experience": [
         {
-            "id": "work_001",
-            "company": "Example Company",
             "position": "Machine Learning Engineer",
+            "company": "Example Company",
             "start_date": "2026-01",
             "end_date": None,
-            "currently_working": True,
+            "description": "Built ML systems.",
         }
     ],
-    "projects": [
+    "internships": [
         {
-            "id": "project_001",
-            "title": "FPGA-Based Hardware Accelerator for Deep Learning",
-            "project_type": "graduation_project",
-            "technologies": ["FPGA", "Verilog"],
+            "position": "Design Intern",
+            "company": "Scholar",
+            "start_date": "2025-06",
+            "end_date": "2025-08",
+            "description": "Worked on RTL design.",
+        }
+    ],
+    "research_experience": [
+        {
+            "position": "Research Assistant",
+            "institution": "Zagazig University",
+            "start_date": "2024-01",
+            "end_date": "2025-05",
+            "description": "Researched FPGA accelerators.",
         }
     ],
     "skills": [
-        {"name": "Python", "category": "programming_language"},
-        {"name": "python3", "category": "programming_language"},
-        {"name": "Verilog", "category": "hdl"},
+        {"name": "Python"},
+        {"name": "python3"},
+        {"name": "Verilog"},
+    ],
+    "online_profiles": [
+        "https://www.linkedin.com/in/example",
+        "https://github.com/example",
     ],
 }
 

@@ -1,104 +1,97 @@
 "use client";
 
 import Card from "@/src/components/ui/Card/Card";
-import LightingGlow from "@/src/components/ui/LightingGlow/LightingGlow";
-import GlobeIcon from "@iconify-react/lucide/globe";
+import AccountGroupIcon from "@iconify-react/mdi/account-group";
+import BookOpenOutlineIcon from "@iconify-react/mdi/book-open-outline";
+import FileDocumentOutlineIcon from "@iconify-react/mdi/file-document-outline";
+import GraduationCapIcon from "@iconify-react/mdi/graduation-cap";
+import MapMarkerPathIcon from "@iconify-react/mdi/map-marker-path";
 
-const cards1 = [
+const cards = [
   {
-    title: "Card 1",
-    description: "description for Card 1",
-    cardAction: "start exploring",
+    title: "Meet the researchers",
+    description:
+      "Discover academic experts, research interests, and university connections.",
+    icon: <AccountGroupIcon />,
+    intent: "primary" as const,
+    cardAction: "View researchers",
+    href: "/research?tab=researchers",
   },
   {
-    title: "Card 2",
-    description: "description for Card 2",
-    cardAction: "view Researchrs",
+    title: "Find where to publish",
+    description:
+      "Compare journals by research area, access model, metrics, and publication fees.",
+    icon: <BookOpenOutlineIcon />,
+    intent: "accent" as const,
+    cardAction: "Compare publications",
+    href: "/research?tab=publications",
+  },
+  {
+    title: "Explore academic papers",
+    description:
+      "Browse studies in semiconductor design, embedded systems, and applied research.",
+    icon: <FileDocumentOutlineIcon />,
+    intent: "primary" as const,
+    cardAction: "Explore papers",
+    href: "/research?tab=papers",
+  },
+  {
+    title: "Follow a study roadmap",
+    description:
+      "Learn step by step with courses, topics, and shared material from Egyptian engineering faculties.",
+    icon: <MapMarkerPathIcon />,
+    intent: "accent" as const,
+    cardAction: "Explore roadmaps",
+    href: "/roadmaps",
+  },
+  {
+    title: "Discover graduation projects",
+    description:
+      "See student ideas, academic supervisors, and industry-supported projects.",
+    icon: <GraduationCapIcon />,
+    intent: "primary" as const,
+    cardAction: "Browse projects",
+    href: "/research?tab=projects",
   },
 ];
-const cards2 = [
-  {
-    title: "Card 3",
-    description: "description for Card 3",
-    cardAction: "explore papers",
-  },
-  {
-    title: "Card 4",
-    description: "description for Card 4",
-    cardAction: "browse projects",
-  },
-];
-
-const acadicCardsClassName =
-  "flex-1 flex-col w-full items-start lg:max-w-126.25 lg:max-h-45.5 p-5!";
 
 const AcademicEcosystem = () => {
   return (
-    <div className="flex flex-col gap-2.5 px-2.5">
-      {/* globe icon for mobile */}
-      <div className="block lg:hidden">
-        <GlobeIcon
-          height="5em"
-          className="globe-animation relative top-1/2 left-1/2 transform -translate-x-1/2"
-        />
-      </div>
-      {/* text content - title and description */}
-      <div className="flex flex-col items-center justify-center text-center mx-auto w-full max-w-90 lg:max-w-194.75 p-2.5 gap-2.5">
-        <p className="font-main font-bold capitalize text-h2-sm lg:text-h1-sm tracking-display">
-          Explore the Academic Ecosystem
+    <section
+      aria-labelledby="academic-ecosystem-heading"
+      className="mx-auto flex flex-col w-full max-w-7xl px-5 sm:px-8 py-10 lg:py-16 gap-6"
+    >
+      <div className="flex flex-col gap-2 max-w-2xl">
+        <h2
+          id="academic-ecosystem-heading"
+          className="font-main font-normal text-primary-200 text-h2-sm capitalize lg:text-h2"
+        >
+          Explore the academic ecosystem
+        </h2>
+        <p className="font-main font-normal text-neutral-100 text-base sm:text-lg lg:text-xl">
+          Access researchers, papers, study roadmaps, and graduation projects —
+          all in one place.
         </p>
-        <p className="font-main text-body tracking-eyebrow text-accent-400">
-          access researchers, papers, and graduation projects — all in one place
-        </p>
       </div>
-      {/* cards container */}
-      <div className="relative flex flex-col gap-2.5 lg:gap-16.5 mx-auto w-full max-w-311.25 lg:my-15 px-2.5">
-        {/* lighting glow for mobile - first one - primary */}
-        <div className="block absolute top-[-7%] right-[48%] w-73.5 h-54 lg:hidden">
-          <LightingGlow variant="primary" className="blur-[150px]" />
-        </div>
-        {/* lighting glow for mobile - second one - accent */}
-        <div className="block absolute bottom-[7%] left-[55%] w-73.5 h-54 lg:hidden">
-          <LightingGlow variant="accent" className="blur-[150px]" />
-        </div>
-        {/* first set of cards */}
-        <div className="flex flex-col lg:flex-row justify-between mx-auto w-full gap-2.5">
-          {cards1.map((card, index) => (
-            <Card
-              key={index}
-              title={card.title}
-              description={card.description}
-              callToAction={card.cardAction}
-              intent="primary"
-              btnIntent="accent"
-              className={acadicCardsClassName}
-            />
-          ))}
-        </div>
-        {/* globe icon and lighting glow  for desktop */}
-        <div className="hidden lg:block mx-auto md:absolute md:bottom-[25%] md:left-[38.05%] w-73.5 h-54">
-          <LightingGlow variant="accent" className="blur-[150px]" />
-          <GlobeIcon
-            height="8em"
-            className="globe-animation absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-8 w-full">
+        {cards.map((card) => (
+          <Card
+            key={card.href}
+            icon={card.icon}
+            align="start"
+            intent={card.intent}
+            variant="outlined"
+            title={card.title}
+            description={card.description}
+            clickable
+            callToAction={card.cardAction}
+            href={card.href}
+            className="w-full h-full items-start border!"
           />
-        </div>
-        {/* second set of cards */}
-        <div className="flex flex-col lg:flex-row justify-between mx-auto w-full gap-2.5">
-          {cards2.map((card, index) => (
-            <Card
-              key={index}
-              title={card.title}
-              description={card.description}
-              callToAction={card.cardAction}
-              intent="primary"
-              btnIntent="accent"
-              className={acadicCardsClassName}
-            />
-          ))}
-        </div>
+        ))}
       </div>
-    </div>
+    </section>
   );
 };
 

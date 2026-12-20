@@ -4,21 +4,55 @@ import type {
   FieldShare,
   PaperSort,
   ResearchPaper,
+  ResearcherCardStats,
+  ResearcherFilters,
   ResearcherSummary,
   ScholarAuthor,
   ScholarCollaborator,
   ScholarPaper,
   ScholarProfile,
+  StaffResearchPaper,
 } from "./researcher.type";
 
-const PLACEHOLDER_VALUES = new Set(["", "unknown", "n/a", "na", "none", "null", "-", "—"]);
+const PLACEHOLDER_VALUES = new Set([
+  "",
+  "unknown",
+  "n/a",
+  "na",
+  "none",
+  "null",
+  "-",
+  "—",
+  "not specified",
+  "unspecified",
+]);
 
 /** True for real values; false for empty strings and placeholder text like "Unknown". */
 export function hasValue(value: string | null | undefined): value is string {
   return typeof value === "string" && !PLACEHOLDER_VALUES.has(value.trim().toLowerCase());
 }
 
-export function fullName(researcher: Pick<AcademicResearcher, "firstName" | "lastName">): string {
+/** Returns a safe http(s) URL string, or undefined if missing or unsafe. */
+export function safeExternalUrl(value: string | null | undefined): string | undefined {
+  if (!hasValue(value)) return undefined;
+  const trimmed = value.trim();
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function fullName(
+  researcher: Pick<AcademicResearcher, "firstName" | "lastName"> & { name?: string },
+): string {
+  if (typeof researcher.name === "string" && researcher.name.trim()) {
+    return researcher.name.trim();
+  }
   return [researcher.firstName, researcher.lastName]
     .map((part) => part?.trim())
     .filter(Boolean)
@@ -35,11 +69,22 @@ export function cleanName(name: string): string {
   return cleaned.replace(/,.*/, "").trim();
 }
 
+function withoutTrailingNote(label: string): string {
+  return label.trim().replace(/(?:^|\s)\([^()]*\)$/u, "").trimEnd();
+}
+
+function firstLetter(word: string): string {
+  return word.match(/\p{L}/u)?.[0] ?? "";
+}
+
 export function getInitials(name: string): string {
-  const words = cleanName(name).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "?";
-  const first = words[0][0];
-  const last = words.length > 1 ? words[words.length - 1][0] : "";
+  const initials = withoutTrailingNote(cleanName(name))
+    .split(/\s+/)
+    .map(firstLetter)
+    .filter(Boolean);
+  if (initials.length === 0) return "?";
+  const [first] = initials;
+  const last = initials.length > 1 ? initials.at(-1) : "";
   return `${first}${last}`.toUpperCase();
 }
 
@@ -84,8 +129,8 @@ const MINOR_WORDS = new Set(["of", "in", "the", "for", "and", "at", "de"]);
 
 /** Short badge label for an institution, or undefined when none can be derived. */
 export function abbreviateUniversity(name: string | null | undefined): string | undefined {
-  if (!hasValue(name)) return undefined;
-  const trimmed = name.trim();
+  const trimmed = withoutTrailingNote(name ?? "");
+  if (!hasValue(trimmed)) return undefined;
   const known = KNOWN_ABBREVIATIONS[trimmed.toLowerCase()];
   if (known) return known;
   if (trimmed.length <= 14) return trimmed;
@@ -93,8 +138,9 @@ export function abbreviateUniversity(name: string | null | undefined): string | 
   const acronym = trimmed
     .split(/[\s,\-]+/)
     .filter((word) => word.length > 1 && !MINOR_WORDS.has(word.toLowerCase()))
-    .map((word) => word[0].toUpperCase())
-    .join("");
+    .map(firstLetter)
+    .join("")
+    .toUpperCase();
   return acronym.length >= 2 ? acronym : undefined;
 }
 
@@ -104,12 +150,36 @@ export function toResearcherSummary(researcher: AcademicResearcher): ResearcherS
     ? researcher.institutionName.trim()
     : undefined;
 
-  const positionParts = [researcher.department, researcher.affiliation]
+  const positionParts = [
+    researcher.title,
+    researcher.department,
+    researcher.faculty ?? researcher.affiliation,
+  ]
     .filter(hasValue)
     .map((part) => part.trim())
-    .filter((part, index, parts) => part !== university && parts.indexOf(part) === index);
+    .filter(
+      (part, index, parts) =>
+        part.toLowerCase() !== university?.toLowerCase() &&
+        parts.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === index,
+    );
 
-  const tags = toTopicList([researcher.mainTopic, researcher.subtopics]);
+  const tags = toTopicList([
+    researcher.researchInterests,
+    researcher.mainTopic,
+    researcher.subtopics,
+  ]);
+
+  const bio = hasValue(researcher.bio) ? researcher.bio.trim() : undefined;
+
+  const hasCitations = typeof researcher.citations === "number" && researcher.citations >= 0;
+  const hasPapers = typeof researcher.papersCount === "number" && researcher.papersCount > 0;
+  const stats: ResearcherCardStats | undefined =
+    hasCitations || hasPapers
+      ? {
+          ...(hasPapers ? { publications: researcher.papersCount } : {}),
+          ...(hasCitations ? { citations: researcher.citations as number } : {}),
+        }
+      : undefined;
 
   return {
     id: researcher.id,
@@ -118,8 +188,51 @@ export function toResearcherSummary(researcher: AcademicResearcher): ResearcherS
     position: positionParts.length ? positionParts.join(", ") : undefined,
     university,
     universityAbbr: abbreviateUniversity(university),
+    ...(bio ? { bio } : {}),
+    ...(stats ? { stats } : {}),
     tags,
+    scholarId: researcher.scholarId ?? null,
+    createdAt: researcher.createdAt,
   };
+}
+
+export const EMPTY_RESEARCHER_FILTERS: ResearcherFilters = {
+  search: "",
+  topics: [],
+  departments: [],
+  faculties: [],
+  universities: [],
+};
+
+/** Stable key for a filter combination; search is trimmed so trailing spaces don't refetch. */
+export function researcherFiltersKey(filters: ResearcherFilters): string {
+  return JSON.stringify({
+    search: filters.search.trim(),
+    topics: [...filters.topics].sort(),
+    departments: [...filters.departments].sort(),
+    faculties: [...filters.faculties].sort(),
+    universities: [...filters.universities].sort(),
+  });
+}
+
+export function hasActiveResearcherFilters(filters: ResearcherFilters): boolean {
+  return researcherFiltersKey(filters) !== researcherFiltersKey(EMPTY_RESEARCHER_FILTERS);
+}
+
+/** Appends incoming researchers while preserving order and preventing duplicate ids. */
+export function mergeUniqueResearchers(
+  existing: AcademicResearcher[],
+  incoming: AcademicResearcher[],
+): AcademicResearcher[] {
+  const seen = new Set(existing.map((item) => item.id));
+  const merged = [...existing];
+  for (const item of incoming) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      merged.push(item);
+    }
+  }
+  return merged;
 }
 
 /** 3200 → "3.2k", 12100 → "12.1k", 1250000 → "1.3M". */
@@ -148,6 +261,9 @@ export function avatarTone(id: number): string {
 /* ---- Profile helpers ---- */
 
 export function googleScholarUrl(researcher: AcademicResearcher): string {
+  const direct = safeExternalUrl(researcher.googleScholarLink);
+  if (direct) return direct;
+
   const storedId = researcher.scholarId?.trim() ?? "";
   if (hasValue(storedId) && !/^\d+$/.test(storedId)) {
     return `https://scholar.google.com/citations?user=${encodeURIComponent(storedId)}`;
@@ -163,6 +279,58 @@ export function semanticScholarUrl(
   if (scholar?.url) return scholar.url;
   const query = cleanName(fullName(researcher));
   return `https://www.semanticscholar.org/search?q=${encodeURIComponent(query)}`;
+}
+
+export interface ResearcherExternalLink {
+  label: string;
+  href: string;
+}
+
+/** Additional verified academic/professional profile links from universityStaff. */
+export function researcherExternalLinks(
+  researcher: AcademicResearcher,
+): ResearcherExternalLink[] {
+  const candidates: Array<{ label: string; url: string | null | undefined }> = [
+    { label: "ORCID", url: researcher.orcidLink },
+    { label: "Scopus", url: researcher.scopusLink },
+    { label: "ResearchGate", url: researcher.researchGateLink },
+    { label: "LinkedIn", url: researcher.linkedInLink ?? researcher.linkedinUrl },
+    { label: "University Profile", url: researcher.universityProfileLink },
+    { label: "CV", url: researcher.cvLink },
+    { label: "Academia", url: researcher.academiaLink },
+  ];
+
+  const links: ResearcherExternalLink[] = [];
+  const seen = new Set<string>();
+  for (const { label, url } of candidates) {
+    const href = safeExternalUrl(url);
+    if (!href || seen.has(href)) continue;
+    seen.add(href);
+    links.push({ label, href });
+  }
+  return links;
+}
+
+/** Converts local DB StaffResearchPaper rows into PapersTab view-model items. */
+export function staffPapersToResearchPapers(
+  papers: StaffResearchPaper[] | undefined,
+): ResearchPaper[] {
+  if (!papers?.length) return [];
+  return papers.map((paper) => {
+    const directUrl =
+      safeExternalUrl(paper.url) ??
+      (hasValue(paper.doi)
+        ? `https://doi.org/${encodeURIComponent(paper.doi.trim())}`
+        : undefined);
+    return {
+      id: `local-${paper.id}`,
+      title: paper.title?.trim() || "Untitled paper",
+      year: paper.publicationYear ?? undefined,
+      venue: hasValue(paper.journalTitle) ? paper.journalTitle.trim() : undefined,
+      citations: 0,
+      url: directUrl,
+    };
+  });
 }
 
 const MAX_FIELD_SLICES = 5;

@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
-import { BookOpen, GraduationCap, Landmark, Tag } from "lucide-react";
-import getButtonClasses from "@/src/components/ui/Button/button.style";
+import { Landmark, Tag } from "lucide-react";
 import ResearcherAvatar from "../ResearcherAvatar";
 import type { AcademicResearcher, ScholarProfile } from "../researcher.type";
+import ResearcherLinkIcon from "./ResearcherLinkIcon";
 import {
   fullName,
   getInitials,
   googleScholarUrl,
   hasValue,
+  researcherExternalLinks,
   semanticScholarUrl,
   toTopicList,
 } from "../researcher.utils";
@@ -24,12 +25,26 @@ export const PROFILE_NAME_ID = "researcher-profile-name";
 const ProfileHeader = ({ researcher, scholar, children }: ProfileHeaderProps) => {
   const name = fullName(researcher);
   const institution = [researcher.institutionName, researcher.affiliation].find(hasValue);
+  const roleParts = [researcher.title, researcher.department, researcher.faculty]
+    .filter(hasValue)
+    .map((part) => part.trim())
+    .filter(
+      (part, index, parts) =>
+        part.toLowerCase() !== institution?.trim().toLowerCase() &&
+        parts.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === index,
+    );
   const field = hasValue(researcher.mainTopic)
     ? researcher.mainTopic.trim()
     : scholar?.primaryField;
-  const interests = toTopicList(researcher.subtopics).filter(
+  const interests = toTopicList([researcher.researchInterests, researcher.subtopics]).filter(
     (topic) => topic.toLowerCase() !== field?.toLowerCase(),
   );
+  const bio = hasValue(researcher.bio) ? researcher.bio.trim() : undefined;
+  const links = [
+    { label: "Google Scholar", href: googleScholarUrl(researcher) },
+    { label: "Semantic Scholar", href: semanticScholarUrl(researcher, scholar) },
+    ...researcherExternalLinks(researcher),
+  ];
 
   return (
     <section
@@ -46,6 +61,11 @@ const ProfileHeader = ({ researcher, scholar, children }: ProfileHeaderProps) =>
             >
               {name}
             </h2>
+            {roleParts.length > 0 && (
+              <p className="text-sm md:text-base text-neutral-100 wrap-break-word">
+                {roleParts.join(" · ")}
+              </p>
+            )}
             <p className="flex items-center gap-2 text-neutral-200">
               <Landmark className="size-4 shrink-0" aria-label="Institution" />
               {institution?.trim() ?? "Unknown Institution"}
@@ -60,29 +80,34 @@ const ProfileHeader = ({ researcher, scholar, children }: ProfileHeaderProps) =>
                 </span>
               </p>
             )}
+            {bio && (
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-neutral-200">
+                {bio}
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3 lg:shrink-0">
-          <a
-            href={googleScholarUrl(researcher)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${getButtonClasses({ variant: "solid", intent: "primary", size: "md" })} rounded-full! px-4 hover:bg-primary-400`}
-          >
-            <GraduationCap className="size-4" aria-hidden="true" />
-            <span className="ml-1.5">Google Scholar</span>
-          </a>
-          <a
-            href={semanticScholarUrl(researcher, scholar)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${getButtonClasses({ variant: "outlined", intent: "accent", size: "md" })} rounded-full! px-4`}
-          >
-            <BookOpen className="size-4" aria-hidden="true" />
-            <span className="ml-1.5">Semantic Scholar</span>
-          </a>
-        </div>
+        <nav aria-label="Academic profiles" className="w-full max-w-xs lg:w-56 lg:shrink-0">
+          <ul className="flex flex-col gap-2">
+            {links.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex w-full items-center gap-2.5 rounded-xl border border-neutral-500 bg-neutral-800/80 px-3.5 py-2 text-sm font-medium text-neutral-100 transition-colors hover:border-accent-300 hover:text-accent-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200"
+                >
+                  <ResearcherLinkIcon
+                    label={link.label}
+                    className="size-4 shrink-0 text-accent-300 transition-colors group-hover:text-accent-200"
+                  />
+                  <span>{link.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
       {children}

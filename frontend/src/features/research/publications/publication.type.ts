@@ -23,6 +23,8 @@ export type Publisher =
   | "IEEE"
   | "APS"
   | "RoyalSociety"
+  | "Frontiers"
+  | "Frontrier"
   | "ACS"
   | "ACM"
   | "TaylorAFrancis"
@@ -38,17 +40,42 @@ export type PublicationIndex = "SCIE" | "ESCI" | "SSCI";
 
 export type Workflow = "standard" | "non_standard";
 
+export type SubBucket =
+  | "CoreHybridProprietaryEnglish"
+  | "CoreHybridSocietyEnglish"
+  | "CoreGold"
+  | "CellPressGold"
+  | "CellPressHybridProprietary"
+  | "CellPressHybridSociety"
+  | "CoreHybridLocalLanguage"
+  | "TLSubscription"
+  | "TheLancetGold";
+
+export type PublicationSortField =
+  | "id"
+  | "title"
+  | "acronym"
+  | "yearLunched"
+  | "createdAt"
+  | "updatedAt";
+
+export type PublicationSortOrder = "asc" | "desc";
+
+export type PublicationErrorKind =
+  | "not_found"
+  | "unauthorized"
+  | "forbidden"
+  | "validation"
+  | "conflict"
+  | "network"
+  | "server"
+  | "unknown";
+
 export interface PublicationSubCategory {
   id: number;
   domainId: number;
   name: string;
   domain?: { id: number; name: string };
-}
-
-export interface PublicationDomain {
-  id: number;
-  name: string;
-  subCategories: PublicationSubCategory[];
 }
 
 export interface PublicationYearlyMetric {
@@ -90,66 +117,106 @@ export interface PublicationEditorialStat {
 
 export interface Publication {
   id: number;
-  subCategoryId: number;
+  subCategoryId: number | null;
   acronym: string | null;
-  publisher: Publisher;
-  publicationType: PublicationType;
+  publisher: Publisher | null;
+  publicationType: PublicationType | null;
   title: string;
   issn: string | null;
   eissn: string | null;
   issnCdrom: string | null;
   URL: string | null;
   yearLunched: number | null;
-  openAccessType: PublicationAccessType;
+  launchYear?: number | null;
+  openAccessType: PublicationAccessType | null;
   specificFocusScope: string | null;
-  workflow: Workflow;
+  workflow: Workflow | null;
   licenseType: LicenseType | null;
   journalScope: string | null;
   imprint: string | null;
-  subBucket: string | null;
-  subCategory: PublicationSubCategory;
-  // Not returned by GET /api/publications yet (it only includes subCategory)
+  subBucket: SubBucket | string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  subCategory: PublicationSubCategory | null;
   yearlyMetrics?: PublicationYearlyMetric[];
   pricings?: PublicationPricing[];
   editorialStats?: PublicationEditorialStat[];
 }
 
+export interface MetricFacetBin {
+  from: number;
+  to: number | null;
+  count: number;
+}
+
+export interface MetricFacetSummary {
+  count: number;
+  missingCount: number;
+  min: number | null;
+  max: number | null;
+  p98: number | null;
+  step: number;
+  cap: number | null;
+  bins: MetricFacetBin[];
+}
+
+export interface MetricRange {
+  min?: string;
+  max?: string;
+}
+
+export interface PublicationFilters {
+  categoryIds: number[];
+  publicationTypes: PublicationType[];
+  accessModels: PublicationAccessType[];
+  publishers: Publisher[];
+  quartiles: Quartile[];
+  impactFactorMin?: string;
+  impactFactorMax?: string;
+  citescoreMin?: string;
+  citescoreMax?: string;
+}
+
+export interface PublicationFacets {
+  subjects: PublicationSubCategory[];
+  publicationTypes: PublicationType[];
+  accessModels: PublicationAccessType[];
+  publishers: Publisher[];
+  quartiles: Quartile[];
+  impactFactor?: MetricFacetSummary;
+  citescore?: MetricFacetSummary;
+}
+
 /** Query params supported by GET /api/publications */
-export interface PublicationQuery {
+export interface PublicationQuery extends Partial<PublicationFilters> {
   search?: string;
   page?: number;
   limit?: number;
+  sortBy?: PublicationSortField;
+  sortOrder?: PublicationSortOrder;
 }
 
-export interface NumericRange {
-  min: number;
-  max: number;
+/** Input payload for POST /api/publications (auth required) */
+export interface CreatePublicationInput {
+  subCategoryId: number;
+  title: string;
+  publisher: Publisher;
+  publicationType: PublicationType;
+  openAccessType: PublicationAccessType;
+  workflow: Workflow;
+  acronym?: string | null;
+  issn?: string | null;
+  eissn?: string | null;
+  issnCdrom?: string | null;
+  URL?: string | null;
+  launchYear?: number | null;
+  yearLunched?: number | null;
+  specificFocusScope?: string | null;
+  licenseType?: LicenseType | null;
+  journalScope?: string | null;
+  imprint?: string | null;
+  subBucket?: SubBucket | null;
 }
 
-export interface PublicationFilterRanges {
-  impactFactor: NumericRange;
-  sjr: NumericRange;
-  citeScore: NumericRange;
-  firstDecisionWeeks: NumericRange;
-  submissionToAcceptanceWeeks: NumericRange;
-}
-
-export interface RangeValue {
-  min?: number;
-  max?: number;
-}
-
-export interface PublicationFilterState {
-  search: string;
-  categoryIds: number[];
-  publishingModel: PublicationAccessType[];
-  licensing: LicenseType[];
-  quartiles: Quartile[];
-  impactFactor: RangeValue;
-  sjr: RangeValue;
-  citeScore: RangeValue;
-  currency: string;
-  maxCost?: number;
-  firstDecisionWeeks: RangeValue;
-  submissionToAcceptanceWeeks: RangeValue;
-}
+/** Partial payload for PATCH /api/publications/:id (auth required) */
+export type UpdatePublicationInput = Partial<CreatePublicationInput>;
